@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const megaItems = [
-  { icon: Briefcase, title: "Trouver un emploi", desc: "Offres CDI, CDD, missions, freelance", to: "/" },
-  { icon: Users, title: "Trouver un prestataire", desc: "Artisans, freelances, services à domicile", to: "/" },
-  { icon: GraduationCap, title: "Formations certifiantes", desc: "Boostez vos compétences", to: "/" },
-  { icon: Building2, title: "Pour entreprises & ONG", desc: "Recrutement, cohortes, impact", to: "/" },
+  { icon: Briefcase, title: "Trouver un emploi", desc: "Offres CDI, CDD, missions, freelance", to: "/search" },
+  { icon: Users, title: "Trouver un prestataire", desc: "Artisans, freelances, services à domicile", to: "/search" },
+  { icon: GraduationCap, title: "Formations certifiantes", desc: "Boostez vos compétences", to: "/search" },
+  { icon: Building2, title: "Pour entreprises & ONG", desc: "Recrutement, cohortes, impact", to: "/dashboard/employer" },
 ];
 
 export function Navbar() {
@@ -57,14 +57,15 @@ export function Navbar() {
               </div>
             )}
           </div>
-          <Link to="/" className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-accent">Prestataires</Link>
-          <Link to="/" className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-accent">Emplois</Link>
-          <Link to="/" className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-accent">ONG</Link>
+          <Link to="/search" className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-accent">Prestataires</Link>
+          <Link to="/search" className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-accent">Emplois</Link>
+          <Link to="/dashboard/ngo" className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-accent">ONG</Link>
           <Link to="/help" className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-accent">Aide</Link>
         </nav>
 
         <div className="hidden lg:flex items-center gap-2">
-          <Button variant="ghost" size="icon" aria-label="Recherche"><Search className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" aria-label="Recherche" asChild><Link to="/search"><Search className="h-4 w-4" /></Link></Button>
+          <Button variant="ghost" size="sm" asChild><Link to="/dashboard/provider">Espace</Link></Button>
           <Button variant="ghost" size="sm" asChild><Link to="/login">Connexion</Link></Button>
           <Button variant="hero" size="sm" asChild><Link to="/signup">Inscription</Link></Button>
         </div>
