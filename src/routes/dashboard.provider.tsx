@@ -23,8 +23,8 @@ export const Route = createFileRoute("/dashboard/provider")({
 
 const pieColors = ["oklch(0.705 0.185 50)", "oklch(0.6 0.15 240)", "oklch(0.55 0.14 145)", "oklch(0.78 0.16 80)"];
 
-const statusMap: Record<string, "success" | "warning" | "info" | "neutral"> = {
-  "En cours": "info", "À livrer": "warning", "Devis envoyé": "neutral",
+const statusMap: Record<string, "success" | "pending" | "info" | "neutral"> = {
+  "En cours": "info", "À livrer": "pending", "Devis envoyé": "neutral",
   "Confirmée": "info", "Terminée": "success",
 };
 
@@ -103,7 +103,7 @@ function ProviderDashboard() {
                 </div>
                 <div className="hidden sm:block text-right">
                   <p className="text-sm font-semibold">{m.price}</p>
-                  <StatusBadge tone={statusMap[m.status] ?? "neutral"} className="mt-1">{m.status}</StatusBadge>
+                  <StatusBadge status={statusMap[m.status] ?? "neutral"} className="mt-1">{m.status}</StatusBadge>
                 </div>
               </div>
             ))}

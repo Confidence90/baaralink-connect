@@ -97,7 +97,7 @@ function EmployerDashboard() {
               {employerJobs.map((j) => (
                 <tr key={j.id} className="hover:bg-accent/30 transition-colors">
                   <td className="px-5 py-4 font-medium">{j.title}</td>
-                  <td className="px-5 py-4"><StatusBadge tone={j.status === "Active" ? "success" : "neutral"}>{j.status}</StatusBadge></td>
+                  <td className="px-5 py-4"><StatusBadge status={j.status === "Active" ? "success" : "neutral"}>{j.status}</StatusBadge></td>
                   <td className="px-5 py-4 font-semibold">{j.applicants}</td>
                   <td className="px-5 py-4 text-muted-foreground">{j.views.toLocaleString("fr-FR")}</td>
                   <td className="px-5 py-4 text-muted-foreground">{j.posted}</td>
