@@ -1,0 +1,221 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  Wallet, Briefcase, Star, Eye, ArrowUpRight, Calendar as CalendarIcon,
+  CheckCircle2, Clock, AlertCircle, ArrowDownLeft, ArrowUpRight as Out,
+} from "lucide-react";
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  PieChart, Pie, Cell, Legend,
+} from "recharts";
+import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { KpiCard } from "@/components/ui/kpi-card";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { Button } from "@/components/ui/button";
+import { revenueSeries, missionsByCategory, providerMissions, recentReviews, walletTx } from "@/lib/dashboard-data";
+
+export const Route = createFileRoute("/dashboard/provider")({
+  head: () => ({ meta: [
+    { title: "Espace prestataire — BaaraLink" },
+    { name: "description", content: "Suivez vos missions, revenus et avis clients en temps réel." },
+  ]}),
+  component: ProviderDashboard,
+});
+
+const pieColors = ["oklch(0.705 0.185 50)", "oklch(0.6 0.15 240)", "oklch(0.55 0.14 145)", "oklch(0.78 0.16 80)"];
+
+const statusMap: Record<string, "success" | "pending" | "info" | "neutral"> = {
+  "En cours": "info", "À livrer": "pending", "Devis envoyé": "neutral",
+  "Confirmée": "info", "Terminée": "success",
+};
+
+function ProviderDashboard() {
+  return (
+    <DashboardShell role="provider" title="Bonjour Aïssata 👋" subtitle="Voici l'activité de votre atelier cette semaine." cta={{ label: "Nouvelle offre", to: "/dashboard/provider" }}>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard label="Revenus du mois" value="720 000 FCFA" delta={{ value: "+15.2%", positive: true }} icon={Wallet} tint="primary" />
+        <KpiCard label="Missions actives" value="13" delta={{ value: "+3", positive: true }} icon={Briefcase} tint="success" />
+        <KpiCard label="Note moyenne" value="4.9 / 5" delta={{ value: "+0.1", positive: true }} icon={Star} tint="warning" />
+        <KpiCard label="Vues profil (7j)" value="2 184" delta={{ value: "+22%", positive: true }} icon={Eye} tint="primary" />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="rounded-xl border bg-card p-5 shadow-soft lg:col-span-2">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-semibold">Évolution des revenus</h3>
+              <p className="text-xs text-muted-foreground">7 derniers mois</p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs text-success font-medium"><ArrowUpRight className="h-3 w-3" />+38% YoY</span>
+          </div>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={revenueSeries}>
+                <defs>
+                  <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="oklch(0.705 0.185 50)" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="oklch(0.705 0.185 50)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
+                <YAxis tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" tickFormatter={(v) => `${v / 1000}k`} />
+                <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} formatter={(v: number) => `${v.toLocaleString("fr-FR")} FCFA`} />
+                <Area type="monotone" dataKey="revenue" stroke="oklch(0.705 0.185 50)" strokeWidth={2.5} fill="url(#rev)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-xl border bg-card p-5 shadow-soft">
+          <h3 className="font-semibold mb-4">Répartition missions</h3>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={missionsByCategory} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={3}>
+                  {missionsByCategory.map((_, i) => <Cell key={i} fill={pieColors[i]} />)}
+                </Pie>
+                <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="rounded-xl border bg-card shadow-soft lg:col-span-2">
+          <div className="flex items-center justify-between p-5 border-b">
+            <div>
+              <h3 className="font-semibold">Missions récentes</h3>
+              <p className="text-xs text-muted-foreground">Suivi des commandes en cours</p>
+            </div>
+            <Button variant="ghost" size="sm" asChild><Link to="/dashboard/provider">Tout voir</Link></Button>
+          </div>
+          <div className="divide-y">
+            {providerMissions.map((m) => (
+              <div key={m.id} className="flex items-center gap-4 p-4 hover:bg-accent/40 transition-colors">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  {m.status === "Terminée" ? <CheckCircle2 className="h-4 w-4" /> : m.status === "Devis envoyé" ? <AlertCircle className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold truncate">{m.title}</p>
+                  <p className="text-xs text-muted-foreground truncate">{m.client} · échéance {m.due}</p>
+                </div>
+                <div className="hidden sm:block text-right">
+                  <p className="text-sm font-semibold">{m.price}</p>
+                  <StatusBadge status={statusMap[m.status] ?? "neutral"} className="mt-1">{m.status}</StatusBadge>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-xl border bg-card p-5 shadow-soft">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-semibold">Avis récents</h3>
+              <p className="text-xs text-muted-foreground">128 avis · 4.9 ★</p>
+            </div>
+          </div>
+          <ul className="space-y-4">
+            {recentReviews.map((r) => (
+              <li key={r.id} className="border-b last:border-0 pb-4 last:pb-0">
+                <div className="flex items-center justify-between mb-1">
+                  <p className="text-sm font-semibold">{r.author}</p>
+                  <span className="text-xs text-muted-foreground">{r.date}</span>
+                </div>
+                <div className="flex gap-0.5 mb-1">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className={`h-3 w-3 ${i < r.rating ? "fill-warning text-warning" : "text-muted-foreground/30"}`} />
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">{r.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-xl border bg-card p-5 shadow-soft">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-semibold">Wallet BaaraLink</h3>
+              <p className="text-xs text-muted-foreground">Orange Money · Wave</p>
+            </div>
+            <Button variant="brand" size="sm">Retirer</Button>
+          </div>
+          <div className="rounded-lg gradient-primary p-5 text-primary-foreground mb-4 shadow-elevated">
+            <p className="text-xs opacity-90">Solde disponible</p>
+            <p className="text-3xl font-bold mt-1">1 362 500 FCFA</p>
+            <p className="text-xs opacity-90 mt-2">En attente : 240 000 FCFA</p>
+          </div>
+          <ul className="space-y-2">
+            {walletTx.map((t) => (
+              <li key={t.id} className="flex items-center gap-3 py-1.5">
+                <div className={`flex h-8 w-8 items-center justify-center rounded-full ${t.type === "in" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
+                  {t.type === "in" ? <ArrowDownLeft className="h-4 w-4" /> : <Out className="h-4 w-4" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{t.label}</p>
+                  <p className="text-xs text-muted-foreground">{t.method} · {t.date}</p>
+                </div>
+                <span className={`text-sm font-semibold ${t.type === "in" ? "text-success" : "text-destructive"}`}>
+                  {t.type === "in" ? "+" : ""}{t.amount.toLocaleString("fr-FR")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-xl border bg-card p-5 shadow-soft">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-semibold">Planning de la semaine</h3>
+              <p className="text-xs text-muted-foreground">Mai 2026 · semaine 21</p>
+            </div>
+            <Button variant="ghost" size="icon"><CalendarIcon className="h-4 w-4" /></Button>
+          </div>
+          <div className="grid grid-cols-7 gap-1 mb-4">
+            {["L", "M", "M", "J", "V", "S", "D"].map((d, i) => (
+              <div key={i} className="text-center text-[10px] font-semibold uppercase text-muted-foreground py-1">{d}</div>
+            ))}
+            {[18, 19, 20, 21, 22, 23, 24].map((d) => {
+              const active = d === 20;
+              const busy = [19, 20, 22].includes(d);
+              return (
+                <button key={d} className={`aspect-square rounded-md text-sm font-medium flex flex-col items-center justify-center gap-0.5 ${active ? "gradient-primary text-primary-foreground" : busy ? "bg-primary/10 text-primary" : "hover:bg-accent"}`}>
+                  {d}
+                  {busy && !active && <span className="h-1 w-1 rounded-full bg-primary" />}
+                </button>
+              );
+            })}
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
+              <div className="w-1 self-stretch rounded-full bg-primary" />
+              <div className="flex-1">
+                <p className="text-sm font-semibold">Livraison Hôtel Salam</p>
+                <p className="text-xs text-muted-foreground">Aujourd'hui · 15h00 · Bamako Hamdallaye</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 rounded-lg border p-3">
+              <div className="w-1 self-stretch rounded-full bg-warning" />
+              <div className="flex-1">
+                <p className="text-sm font-semibold">Essayage Awa Diallo</p>
+                <p className="text-xs text-muted-foreground">Demain · 10h30 · Atelier</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 rounded-lg border p-3">
+              <div className="w-1 self-stretch rounded-full bg-success" />
+              <div className="flex-1">
+                <p className="text-sm font-semibold">RDV ONG Sahel Avenir</p>
+                <p className="text-xs text-muted-foreground">Vendredi · 14h00 · Visio</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </DashboardShell>
+  );
+}
