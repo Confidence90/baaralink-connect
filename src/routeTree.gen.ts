@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VerifyOtpRouteImport } from './routes/verify-otp'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
@@ -20,6 +22,9 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CguRouteImport } from './routes/cgu'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardProviderRouteImport } from './routes/dashboard.provider'
+import { Route as DashboardNgoRouteImport } from './routes/dashboard.ngo'
+import { Route as DashboardEmployerRouteImport } from './routes/dashboard.employer'
 
 const VerifyOtpRoute = VerifyOtpRouteImport.update({
   id: '/verify-otp',
@@ -31,6 +36,11 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -39,6 +49,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -76,6 +91,21 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardProviderRoute = DashboardProviderRouteImport.update({
+  id: '/dashboard/provider',
+  path: '/dashboard/provider',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardNgoRoute = DashboardNgoRouteImport.update({
+  id: '/dashboard/ngo',
+  path: '/dashboard/ngo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardEmployerRoute = DashboardEmployerRouteImport.update({
+  id: '/dashboard/employer',
+  path: '/dashboard/employer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -85,10 +115,15 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/messages': typeof MessagesRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
+  '/dashboard/employer': typeof DashboardEmployerRoute
+  '/dashboard/ngo': typeof DashboardNgoRoute
+  '/dashboard/provider': typeof DashboardProviderRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -98,10 +133,15 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/messages': typeof MessagesRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
+  '/dashboard/employer': typeof DashboardEmployerRoute
+  '/dashboard/ngo': typeof DashboardNgoRoute
+  '/dashboard/provider': typeof DashboardProviderRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -112,10 +152,15 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/messages': typeof MessagesRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
+  '/dashboard/employer': typeof DashboardEmployerRoute
+  '/dashboard/ngo': typeof DashboardNgoRoute
+  '/dashboard/provider': typeof DashboardProviderRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,10 +172,15 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/help'
     | '/login'
+    | '/messages'
     | '/privacy'
     | '/reset-password'
+    | '/search'
     | '/signup'
     | '/verify-otp'
+    | '/dashboard/employer'
+    | '/dashboard/ngo'
+    | '/dashboard/provider'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -140,10 +190,15 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/help'
     | '/login'
+    | '/messages'
     | '/privacy'
     | '/reset-password'
+    | '/search'
     | '/signup'
     | '/verify-otp'
+    | '/dashboard/employer'
+    | '/dashboard/ngo'
+    | '/dashboard/provider'
   id:
     | '__root__'
     | '/'
@@ -153,10 +208,15 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/help'
     | '/login'
+    | '/messages'
     | '/privacy'
     | '/reset-password'
+    | '/search'
     | '/signup'
     | '/verify-otp'
+    | '/dashboard/employer'
+    | '/dashboard/ngo'
+    | '/dashboard/provider'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -167,10 +227,15 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   HelpRoute: typeof HelpRoute
   LoginRoute: typeof LoginRoute
+  MessagesRoute: typeof MessagesRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SearchRoute: typeof SearchRoute
   SignupRoute: typeof SignupRoute
   VerifyOtpRoute: typeof VerifyOtpRoute
+  DashboardEmployerRoute: typeof DashboardEmployerRoute
+  DashboardNgoRoute: typeof DashboardNgoRoute
+  DashboardProviderRoute: typeof DashboardProviderRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -189,6 +254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -201,6 +273,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -252,6 +331,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/provider': {
+      id: '/dashboard/provider'
+      path: '/dashboard/provider'
+      fullPath: '/dashboard/provider'
+      preLoaderRoute: typeof DashboardProviderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/ngo': {
+      id: '/dashboard/ngo'
+      path: '/dashboard/ngo'
+      fullPath: '/dashboard/ngo'
+      preLoaderRoute: typeof DashboardNgoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/employer': {
+      id: '/dashboard/employer'
+      path: '/dashboard/employer'
+      fullPath: '/dashboard/employer'
+      preLoaderRoute: typeof DashboardEmployerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -263,10 +363,15 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   HelpRoute: HelpRoute,
   LoginRoute: LoginRoute,
+  MessagesRoute: MessagesRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SearchRoute: SearchRoute,
   SignupRoute: SignupRoute,
   VerifyOtpRoute: VerifyOtpRoute,
+  DashboardEmployerRoute: DashboardEmployerRoute,
+  DashboardNgoRoute: DashboardNgoRoute,
+  DashboardProviderRoute: DashboardProviderRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
