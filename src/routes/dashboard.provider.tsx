@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Wallet, Briefcase, Star, Eye, ArrowUpRight, Calendar as CalendarIcon,
   CheckCircle2, Clock, AlertCircle, ArrowDownLeft, ArrowUpRight as Out,
+  Loader2,
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -11,7 +12,11 @@ import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
-import { revenueSeries, missionsByCategory, providerMissions, recentReviews, walletTx } from "@/lib/dashboard-data";
+import { authStore } from "@/lib/auth";
+import { useFetch } from "@/lib/hooks";
+import { fetchAssignedJobs, fetchMyProfile, type JobListItem } from "@/lib/api";
+import { formatBudget, timeAgo } from "@/lib/format";
+import { revenueSeries, missionsByCategory, recentReviews, walletTx } from "@/lib/dashboard-data";
 
 export const Route = createFileRoute("/dashboard/provider")({
   head: () => ({ meta: [
@@ -23,21 +28,91 @@ export const Route = createFileRoute("/dashboard/provider")({
 
 const pieColors = ["oklch(0.705 0.185 50)", "oklch(0.6 0.15 240)", "oklch(0.55 0.14 145)", "oklch(0.78 0.16 80)"];
 
-const statusMap: Record<string, "success" | "pending" | "info" | "neutral"> = {
-  "En cours": "info", "À livrer": "pending", "Devis envoyé": "neutral",
-  "Confirmée": "info", "Terminée": "success",
-};
+function jobStatusVariant(status: JobListItem["status"]): "success" | "pending" | "info" | "neutral" {
+  const map: Record<string, "success" | "pending" | "info" | "neutral"> = {
+    in_progress: "info",
+    open:        "pending",
+    completed:   "success",
+    cancelled:   "neutral",
+    draft:       "neutral",
+    disputed:    "pending",
+  };
+  return map[status] ?? "neutral";
+}
+
+function jobStatusLabel(status: JobListItem["status"]): string {
+  const map: Record<string, string> = {
+    in_progress: "En cours",
+    open:        "Ouvert",
+    completed:   "Terminé",
+    cancelled:   "Annulé",
+    draft:       "Brouillon",
+    disputed:    "Litige",
+  };
+  return map[status] ?? status;
+}
 
 function ProviderDashboard() {
+  const user = authStore.getUser();
+  const token = authStore.getAccessToken() ?? undefined;
+
+  // Missions assignées au prestataire connecté
+  const { data: jobsData, loading: jobsLoading } = useFetch(
+    () => fetchAssignedJobs(token!),
+    [token],
+  );
+
+  // Profil pour les stats (note, missions terminées…)
+  const { data: profile, loading: profileLoading } = useFetch(
+    () => fetchMyProfile(token!),
+    [token],
+  );
+
+  const jobs        = jobsData?.results ?? [];
+  const activeJobs  = jobs.filter((j) => j.status === "in_progress").length;
+  const avgRating   = profile ? Number(profile.avg_rating).toFixed(1) : "—";
+  const totalReviews = profile?.total_reviews ?? 0;
+
   return (
-    <DashboardShell role="provider" title="Bonjour Aïssata 👋" subtitle="Voici l'activité de votre atelier cette semaine." cta={{ label: "Nouvelle offre", to: "/dashboard/provider" }}>
+    <DashboardShell
+      role="provider"
+      title={`Bonjour ${user?.first_name ?? ""} 👋`}
+      subtitle="Voici l'activité de votre espace cette semaine."
+      cta={{ label: "Nouvelle offre", to: "/dashboard/provider" }}
+    >
+      {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard label="Revenus du mois" value="720 000 FCFA" delta={{ value: "+15.2%", positive: true }} icon={Wallet} tint="primary" />
-        <KpiCard label="Missions actives" value="13" delta={{ value: "+3", positive: true }} icon={Briefcase} tint="success" />
-        <KpiCard label="Note moyenne" value="4.9 / 5" delta={{ value: "+0.1", positive: true }} icon={Star} tint="warning" />
-        <KpiCard label="Vues profil (7j)" value="2 184" delta={{ value: "+22%", positive: true }} icon={Eye} tint="primary" />
+        <KpiCard
+          label="Revenus du mois"
+          value="720 000 FCFA"
+          delta={{ value: "+15.2%", positive: true }}
+          icon={Wallet}
+          tint="primary"
+        />
+        <KpiCard
+          label="Missions actives"
+          value={jobsLoading ? "…" : String(activeJobs)}
+          delta={{ value: `${jobs.length} au total`, positive: activeJobs > 0 }}
+          icon={Briefcase}
+          tint="success"
+        />
+        <KpiCard
+          label="Note moyenne"
+          value={profileLoading ? "…" : `${avgRating} / 5`}
+          delta={{ value: `${totalReviews} avis`, positive: true }}
+          icon={Star}
+          tint="warning"
+        />
+        <KpiCard
+          label="Missions terminées"
+          value={profileLoading ? "…" : String(profile?.completed_missions ?? 0)}
+          delta={{ value: "+2 ce mois", positive: true }}
+          icon={Eye}
+          tint="primary"
+        />
       </div>
 
+      {/* Graphiques */}
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-xl border bg-card p-5 shadow-soft lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
@@ -45,7 +120,9 @@ function ProviderDashboard() {
               <h3 className="font-semibold">Évolution des revenus</h3>
               <p className="text-xs text-muted-foreground">7 derniers mois</p>
             </div>
-            <span className="inline-flex items-center gap-1 text-xs text-success font-medium"><ArrowUpRight className="h-3 w-3" />+38% YoY</span>
+            <span className="inline-flex items-center gap-1 text-xs text-success font-medium">
+              <ArrowUpRight className="h-3 w-3" />+38% YoY
+            </span>
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -59,7 +136,10 @@ function ProviderDashboard() {
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
                 <YAxis tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" tickFormatter={(v) => `${v / 1000}k`} />
-                <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} formatter={(v: number) => `${v.toLocaleString("fr-FR")} FCFA`} />
+                <Tooltip
+                  contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
+                  formatter={(v: number) => `${v.toLocaleString("fr-FR")} FCFA`}
+                />
                 <Area type="monotone" dataKey="revenue" stroke="oklch(0.705 0.185 50)" strokeWidth={2.5} fill="url(#rev)" />
               </AreaChart>
             </ResponsiveContainer>
@@ -82,39 +162,62 @@ function ProviderDashboard() {
         </div>
       </div>
 
+      {/* Missions récentes (depuis l'API) + Avis (mock en attendant reviews API) */}
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-xl border bg-card shadow-soft lg:col-span-2">
           <div className="flex items-center justify-between p-5 border-b">
             <div>
-              <h3 className="font-semibold">Missions récentes</h3>
-              <p className="text-xs text-muted-foreground">Suivi des commandes en cours</p>
+              <h3 className="font-semibold">Mes missions</h3>
+              <p className="text-xs text-muted-foreground">Missions assignées à vous</p>
             </div>
-            <Button variant="ghost" size="sm" asChild><Link to="/dashboard/provider">Tout voir</Link></Button>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/dashboard/provider">Tout voir</Link>
+            </Button>
           </div>
+
+          {jobsLoading && (
+            <div className="flex items-center justify-center py-10 text-muted-foreground gap-2">
+              <Loader2 className="h-4 w-4 animate-spin" />Chargement…
+            </div>
+          )}
+
+          {!jobsLoading && jobs.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-10">
+              Aucune mission assignée pour le moment.
+            </p>
+          )}
+
           <div className="divide-y">
-            {providerMissions.map((m) => (
-              <div key={m.id} className="flex items-center gap-4 p-4 hover:bg-accent/40 transition-colors">
+            {jobs.slice(0, 5).map((j) => (
+              <div key={j.id} className="flex items-center gap-4 p-4 hover:bg-accent/40 transition-colors">
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  {m.status === "Terminée" ? <CheckCircle2 className="h-4 w-4" /> : m.status === "Devis envoyé" ? <AlertCircle className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
+                  {j.status === "completed" ? <CheckCircle2 className="h-4 w-4" />
+                    : j.status === "disputed" ? <AlertCircle className="h-4 w-4" />
+                    : <Clock className="h-4 w-4" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold truncate">{m.title}</p>
-                  <p className="text-xs text-muted-foreground truncate">{m.client} · échéance {m.due}</p>
+                  <p className="text-sm font-semibold truncate">{j.title}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {j.client_name} · {j.city} · {timeAgo(j.created_at)}
+                  </p>
                 </div>
                 <div className="hidden sm:block text-right">
-                  <p className="text-sm font-semibold">{m.price}</p>
-                  <StatusBadge status={statusMap[m.status] ?? "neutral"} className="mt-1">{m.status}</StatusBadge>
+                  <p className="text-sm font-semibold">{formatBudget(j.budget_min, j.budget_max)}</p>
+                  <StatusBadge status={jobStatusVariant(j.status)} className="mt-1">
+                    {jobStatusLabel(j.status)}
+                  </StatusBadge>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
+        {/* Avis — mock en attendant l'API reviews */}
         <div className="rounded-xl border bg-card p-5 shadow-soft">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-semibold">Avis récents</h3>
-              <p className="text-xs text-muted-foreground">128 avis · 4.9 ★</p>
+              <p className="text-xs text-muted-foreground">{totalReviews} avis · {avgRating} ★</p>
             </div>
           </div>
           <ul className="space-y-4">
@@ -136,6 +239,7 @@ function ProviderDashboard() {
         </div>
       </div>
 
+      {/* Wallet + Planning (mock — en attente API paiements) */}
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border bg-card p-5 shadow-soft">
           <div className="flex items-center justify-between mb-4">
@@ -172,17 +276,19 @@ function ProviderDashboard() {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-semibold">Planning de la semaine</h3>
-              <p className="text-xs text-muted-foreground">Mai 2026 · semaine 21</p>
+              <p className="text-xs text-muted-foreground">Juin 2026</p>
             </div>
             <Button variant="ghost" size="icon"><CalendarIcon className="h-4 w-4" /></Button>
           </div>
+          {/* Mini calendrier statique — à brancher sur un vrai service agenda */}
           <div className="grid grid-cols-7 gap-1 mb-4">
-            {["L", "M", "M", "J", "V", "S", "D"].map((d, i) => (
+            {["L","M","M","J","V","S","D"].map((d, i) => (
               <div key={i} className="text-center text-[10px] font-semibold uppercase text-muted-foreground py-1">{d}</div>
             ))}
-            {[18, 19, 20, 21, 22, 23, 24].map((d) => {
-              const active = d === 20;
-              const busy = [19, 20, 22].includes(d);
+            {[18,19,20,21,22,23,24].map((d) => {
+              const today = new Date().getDate();
+              const active = d === today;
+              const busy = [19,20,22].includes(d);
               return (
                 <button key={d} className={`aspect-square rounded-md text-sm font-medium flex flex-col items-center justify-center gap-0.5 ${active ? "gradient-primary text-primary-foreground" : busy ? "bg-primary/10 text-primary" : "hover:bg-accent"}`}>
                   {d}
@@ -192,27 +298,18 @@ function ProviderDashboard() {
             })}
           </div>
           <div className="space-y-2">
-            <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
-              <div className="w-1 self-stretch rounded-full bg-primary" />
-              <div className="flex-1">
-                <p className="text-sm font-semibold">Livraison Hôtel Salam</p>
-                <p className="text-xs text-muted-foreground">Aujourd'hui · 15h00 · Bamako Hamdallaye</p>
+            {jobs.filter((j) => j.status === "in_progress").slice(0, 3).map((j) => (
+              <div key={j.id} className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
+                <div className="w-1 self-stretch rounded-full bg-primary" />
+                <div className="flex-1">
+                  <p className="text-sm font-semibold truncate">{j.title}</p>
+                  <p className="text-xs text-muted-foreground">{j.city}{j.district ? ` · ${j.district}` : ""}</p>
+                </div>
               </div>
-            </div>
-            <div className="flex items-start gap-3 rounded-lg border p-3">
-              <div className="w-1 self-stretch rounded-full bg-warning" />
-              <div className="flex-1">
-                <p className="text-sm font-semibold">Essayage Awa Diallo</p>
-                <p className="text-xs text-muted-foreground">Demain · 10h30 · Atelier</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 rounded-lg border p-3">
-              <div className="w-1 self-stretch rounded-full bg-success" />
-              <div className="flex-1">
-                <p className="text-sm font-semibold">RDV ONG Sahel Avenir</p>
-                <p className="text-xs text-muted-foreground">Vendredi · 14h00 · Visio</p>
-              </div>
-            </div>
+            ))}
+            {jobs.filter((j) => j.status === "in_progress").length === 0 && (
+              <p className="text-xs text-muted-foreground text-center py-4">Aucune mission en cours planifiée.</p>
+            )}
           </div>
         </div>
       </div>

@@ -10,7 +10,7 @@ interface DashboardShellProps {
   role: Role;
   title: string;
   subtitle?: string;
-  cta?: { label: string; to: string };
+  cta?: { label: string; to?: string; onClick?: () => void };
   children: React.ReactNode;
 }
 
@@ -32,9 +32,15 @@ export function DashboardShell({ role, title, subtitle, cta, children }: Dashboa
             </Button>
             <Button variant="ghost" size="sm" asChild><Link to="/messages">Messages</Link></Button>
             {cta && (
-              <Button variant="hero" size="sm" asChild>
-                <Link to={cta.to}><Plus className="h-4 w-4" />{cta.label}</Link>
-              </Button>
+              cta.onClick ? (
+                <Button variant="hero" size="sm" onClick={cta.onClick}>
+                  <Plus className="h-4 w-4" />{cta.label}
+                </Button>
+              ) : (
+                <Button variant="hero" size="sm" asChild>
+                  <Link to={cta.to as string}><Plus className="h-4 w-4" />{cta.label}</Link>
+                </Button>
+              )
             )}
           </div>
         </header>

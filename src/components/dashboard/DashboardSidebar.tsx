@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
   LayoutDashboard, Briefcase, MessageSquare, Calendar, Wallet, Star,
   Users, BarChart3, Settings, LogOut, Building2, Sparkles, Target,
@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { authStore, useAuth } from "@/lib/auth";
 
 type Role = "provider" | "employer" | "ngo";
 
@@ -56,15 +57,38 @@ const menus: Record<Role, { label: string; items: { to: string; icon: LucideIcon
   ],
 };
 
-const roleMeta: Record<Role, { name: string; subtitle: string; initials: string }> = {
-  provider: { name: "Aïssata Traoré", subtitle: "Couturière styliste", initials: "AT" },
-  employer: { name: "Orange Mali", subtitle: "RH — Recrutement", initials: "OM" },
-  ngo: { name: "ONG Sahel Avenir", subtitle: "Coordination programmes", initials: "SA" },
+/** Génère les initiales depuis le nom complet. */
+function getInitials(firstName: string, lastName: string): string {
+  return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+}
+
+/** Sous-titre par défaut selon le rôle. */
+const roleSubtitle: Record<string, string> = {
+  provider: "Prestataire",
+  client:   "Client",
+  admin:    "Administrateur",
 };
 
 export function DashboardSidebar({ role }: { role: Role }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const meta = roleMeta[role];
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
+
+  // Lecture du user connecté (synchrone depuis localStorage)
+  const user = authStore.getUser();
+  const displayName = user
+    ? `${user.first_name} ${user.last_name}`.trim()
+    : "Mon compte";
+  const initials = user
+    ? getInitials(user.first_name, user.last_name)
+    : "?";
+  const subtitle = user ? roleSubtitle[user.role] ?? "Utilisateur" : "";
+
+  async function handleLogout() {
+    await signOut();
+    navigate({ to: "/login" });
+  }
+
   return (
     <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground">
       <div className="flex h-16 items-center gap-2 border-b border-sidebar-border px-5">
@@ -77,11 +101,11 @@ export function DashboardSidebar({ role }: { role: Role }) {
       <div className="px-4 py-4 border-b border-sidebar-border">
         <div className="flex items-center gap-3 rounded-lg bg-sidebar-accent/60 p-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-semibold">
-            {meta.initials}
+            {initials}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold truncate">{meta.name}</p>
-            <p className="text-xs text-muted-foreground truncate">{meta.subtitle}</p>
+            <p className="text-sm font-semibold truncate">{displayName}</p>
+            <p className="text-xs text-muted-foreground truncate">{subtitle}</p>
           </div>
         </div>
       </div>
@@ -119,10 +143,13 @@ export function DashboardSidebar({ role }: { role: Role }) {
       </nav>
 
       <div className="border-t border-sidebar-border p-3">
-        <Link to="/login" className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+        <button
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+        >
           <LogOut className="h-4 w-4" />
           Déconnexion
-        </Link>
+        </button>
       </div>
     </aside>
   );

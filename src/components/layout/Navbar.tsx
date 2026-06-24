@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
-import { Link } from "@tanstack/react-router";
-import { Menu, X, Briefcase, Users, GraduationCap, Building2, ChevronDown, Search } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Menu, X, Briefcase, Users, GraduationCap, Building2, ChevronDown, Search, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { authStore, useAuth } from "@/lib/auth";
+import type { UserRole } from "@/lib/api";
 
 const megaItems = [
   { icon: Briefcase, title: "Trouver un emploi", desc: "Offres CDI, CDD, missions, freelance", to: "/search" },
@@ -11,10 +13,18 @@ const megaItems = [
   { icon: Building2, title: "Pour entreprises & ONG", desc: "Recrutement, cohortes, impact", to: "/dashboard/employer" },
 ];
 
+const dashboardByRole: Record<UserRole, string> = {
+  provider: "/dashboard/provider",
+  client:   "/dashboard/employer",
+  admin:    "/dashboard/employer",
+};
+
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
+  const [scrolled, setScrolled]   = useState(false);
+  const [open, setOpen]           = useState(false);
+  const [megaOpen, setMegaOpen]   = useState(false);
+  const { user, signOut }         = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -22,6 +32,13 @@ export function Navbar() {
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  async function handleLogout() {
+    await signOut();
+    navigate({ to: "/login" });
+  }
+
+  const dashboardTo = user ? (dashboardByRole[user.role] ?? "/dashboard/employer") : "/login";
 
   return (
     <header className={cn(
@@ -63,11 +80,37 @@ export function Navbar() {
           <Link to="/help" className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-accent">Aide</Link>
         </nav>
 
+        {/* Actions droite */}
         <div className="hidden lg:flex items-center gap-2">
-          <Button variant="ghost" size="icon" aria-label="Recherche" asChild><Link to="/search"><Search className="h-4 w-4" /></Link></Button>
-          <Button variant="ghost" size="sm" asChild><Link to="/dashboard/provider">Espace</Link></Button>
-          <Button variant="ghost" size="sm" asChild><Link to="/login">Connexion</Link></Button>
-          <Button variant="hero" size="sm" asChild><Link to="/signup">Inscription</Link></Button>
+          <Button variant="ghost" size="icon" aria-label="Recherche" asChild>
+            <Link to="/search"><Search className="h-4 w-4" /></Link>
+          </Button>
+
+          {user ? (
+            /* Connecté */
+            <>
+              <Button variant="ghost" size="sm" asChild>
+                <Link to={dashboardTo as "/dashboard/provider" | "/dashboard/employer"}>
+                  Mon espace
+                </Link>
+              </Button>
+              <div className="flex items-center gap-2 px-2 py-1 rounded-lg bg-accent/60">
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-semibold">
+                  {user.first_name.charAt(0)}{user.last_name.charAt(0)}
+                </div>
+                <span className="text-sm font-medium max-w-[100px] truncate">{user.first_name}</span>
+              </div>
+              <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Déconnexion">
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </>
+          ) : (
+            /* Non connecté */
+            <>
+              <Button variant="ghost" size="sm" asChild><Link to="/login">Connexion</Link></Button>
+              <Button variant="hero" size="sm" asChild><Link to="/signup">Inscription</Link></Button>
+            </>
+          )}
         </div>
 
         <button className="lg:hidden p-2" onClick={() => setOpen(!open)} aria-label="Menu">
@@ -85,8 +128,23 @@ export function Navbar() {
               </Link>
             ))}
             <div className="pt-3 flex gap-2">
-              <Button variant="outline" className="flex-1" asChild><Link to="/login">Connexion</Link></Button>
-              <Button variant="hero" className="flex-1" asChild><Link to="/signup">Inscription</Link></Button>
+              {user ? (
+                <>
+                  <Button variant="outline" className="flex-1" asChild>
+                    <Link to={dashboardTo as "/dashboard/provider" | "/dashboard/employer"} onClick={() => setOpen(false)}>
+                      Mon espace
+                    </Link>
+                  </Button>
+                  <Button variant="ghost" className="flex-1" onClick={() => { handleLogout(); setOpen(false); }}>
+                    Déconnexion
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="outline" className="flex-1" asChild><Link to="/login">Connexion</Link></Button>
+                  <Button variant="hero" className="flex-1" asChild><Link to="/signup">Inscription</Link></Button>
+                </>
+              )}
             </div>
           </div>
         </div>

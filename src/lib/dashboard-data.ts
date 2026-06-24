@@ -93,3 +93,12 @@ export const messages = [
   { id: "ms6", from: "me", text: "Parfait. Pour ce modèle en bazin riche, je vous propose 85 000 FCFA, délai 10 jours.", time: "14:20" },
   { id: "ms7", from: "them", text: "Merci, je valide le devis ce soir.", time: "14:32" },
 ];
+
+export const talentsByCategory = [
+  { name: "BTP", count: 142 },
+  { name: "Textile", count: 98 },
+  { name: "Ménage", count: 213 },
+  { name: "Électro.", count: 67 },
+  { name: "IT", count: 44 },
+  { name: "Transport", count: 88 },
+];
