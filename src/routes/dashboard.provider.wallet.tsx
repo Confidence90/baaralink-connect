@@ -27,4 +27,3 @@ export const Route = createFileRoute("/dashboard/provider/wallet")({
     </DashboardShell>
   ),
 });
-*** End Patch

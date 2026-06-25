@@ -30,4 +30,3 @@ export const Route = createFileRoute("/dashboard/provider/reviews")({
     </DashboardShell>
   ),
 });
-*** End Patch

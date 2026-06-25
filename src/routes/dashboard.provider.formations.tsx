@@ -19,4 +19,3 @@ export const Route = createFileRoute("/dashboard/provider/formations")({
     </DashboardShell>
   ),
 });
-*** End Patch
