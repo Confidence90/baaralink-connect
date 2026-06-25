@@ -338,7 +338,19 @@ export interface ProfileListItem {
   completion_score: number;
   distance_km: number | null;
 }
-
+export interface ProfileDetail extends ProfileListItem {
+  bio: string;
+  latitude: number | null;
+  longitude: number | null;
+  experience_level: ExperienceLevel;
+  is_certified: boolean;
+  certification_date: string | null;
+  total_missions: number;
+  response_rate: number;
+  skills: { id: string; name: string; slug: string }[];
+  portfolio: { id: string; image: string; title: string; description: string; created_at: string }[];
+  updated_at: string;
+}
 // ─── Jobs API ─────────────────────────────────────────────────────────────────
 
 const JOBS = "/api/v1/jobs";
@@ -443,6 +455,8 @@ export async function cancelJob(
 
 // ─── Profiles API ─────────────────────────────────────────────────────────────
 
+// ─── Profiles API ─────────────────────────────────────────────────────────────
+
 const PROFILES = "/api/v1/profiles";
 
 export interface ProfileFilters {
@@ -465,15 +479,41 @@ export interface ProfileFilters {
   page_size?: number;
 }
 
+export interface ProfileDetail extends ProfileListItem {
+  bio: string;
+  latitude: number | null;
+  longitude: number | null;
+  experience_level: ExperienceLevel;
+  certification_date: string | null;
+  total_missions: number;
+  response_rate: number;
+  skills: {
+    id: string;
+    name: string;
+    slug: string;
+  }[];
+  portfolio: {
+    id: string;
+    image: string;
+    title: string;
+    description: string;
+    created_at: string;
+  }[];
+  updated_at: string;
+}
+
 export async function fetchProfiles(
   filters: ProfileFilters = {},
 ): Promise<PaginatedResponse<ProfileListItem>> {
   const { page_size = 6, ordering = "-avg_rating", ...rest } = filters;
   const qs = buildQuery({ ordering, page_size, ...rest });
+
   return request("GET", `${PROFILES}/${qs}`);
 }
 
-export async function fetchMyProfile(token: string): Promise<ProfileListItem> {
+export async function fetchMyProfile(
+  token: string,
+): Promise<ProfileDetail> {
   return request("GET", `${PROFILES}/me/`, undefined, token);
 }
 
@@ -490,7 +530,7 @@ export async function updateMyProfile(
     availability: AvailabilityStatus;
   }>,
   token: string,
-): Promise<ProfileListItem> {
+): Promise<ProfileDetail> {
   return request("PATCH", `${PROFILES}/me/`, data, token);
 }
 

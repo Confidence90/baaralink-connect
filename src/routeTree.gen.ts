@@ -22,6 +22,7 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CguRouteImport } from './routes/cgu'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProfileProviderRouteImport } from './routes/profile.provider'
 import { Route as DashboardProviderRouteImport } from './routes/dashboard.provider'
 import { Route as DashboardNgoRouteImport } from './routes/dashboard.ngo'
 import { Route as DashboardEmployerRouteImport } from './routes/dashboard.employer'
@@ -91,6 +92,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileProviderRoute = ProfileProviderRouteImport.update({
+  id: '/profile/provider',
+  path: '/profile/provider',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardProviderRoute = DashboardProviderRouteImport.update({
   id: '/dashboard/provider',
   path: '/dashboard/provider',
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/employer': typeof DashboardEmployerRoute
   '/dashboard/ngo': typeof DashboardNgoRoute
   '/dashboard/provider': typeof DashboardProviderRoute
+  '/profile/provider': typeof ProfileProviderRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/dashboard/employer': typeof DashboardEmployerRoute
   '/dashboard/ngo': typeof DashboardNgoRoute
   '/dashboard/provider': typeof DashboardProviderRoute
+  '/profile/provider': typeof ProfileProviderRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/dashboard/employer': typeof DashboardEmployerRoute
   '/dashboard/ngo': typeof DashboardNgoRoute
   '/dashboard/provider': typeof DashboardProviderRoute
+  '/profile/provider': typeof ProfileProviderRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/dashboard/employer'
     | '/dashboard/ngo'
     | '/dashboard/provider'
+    | '/profile/provider'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/dashboard/employer'
     | '/dashboard/ngo'
     | '/dashboard/provider'
+    | '/profile/provider'
   id:
     | '__root__'
     | '/'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/dashboard/employer'
     | '/dashboard/ngo'
     | '/dashboard/provider'
+    | '/profile/provider'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -236,6 +248,7 @@ export interface RootRouteChildren {
   DashboardEmployerRoute: typeof DashboardEmployerRoute
   DashboardNgoRoute: typeof DashboardNgoRoute
   DashboardProviderRoute: typeof DashboardProviderRoute
+  ProfileProviderRoute: typeof ProfileProviderRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -331,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile/provider': {
+      id: '/profile/provider'
+      path: '/profile/provider'
+      fullPath: '/profile/provider'
+      preLoaderRoute: typeof ProfileProviderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/provider': {
       id: '/dashboard/provider'
       path: '/dashboard/provider'
@@ -372,6 +392,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardEmployerRoute: DashboardEmployerRoute,
   DashboardNgoRoute: DashboardNgoRoute,
   DashboardProviderRoute: DashboardProviderRoute,
+  ProfileProviderRoute: ProfileProviderRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

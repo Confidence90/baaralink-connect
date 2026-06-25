@@ -23,7 +23,7 @@ const menus: Record<Role, { label: string; items: { to: string; icon: LucideIcon
     { label: "Profil", items: [
       { to: "/dashboard/provider", icon: Sparkles, label: "Portfolio" },
       { to: "/dashboard/provider", icon: GraduationCap, label: "Formations" },
-      { to: "/dashboard/provider", icon: Settings, label: "Paramètres" },
+      { to: "/profile/provider", icon: Settings, label: "Mon profil" },
     ]},
   ],
   employer: [
