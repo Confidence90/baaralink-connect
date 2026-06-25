@@ -21,11 +21,13 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CguRouteImport } from './routes/cgu'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProfileProviderRouteImport } from './routes/profile.provider'
 import { Route as DashboardProviderRouteImport } from './routes/dashboard.provider'
 import { Route as DashboardNgoRouteImport } from './routes/dashboard.ngo'
 import { Route as DashboardEmployerRouteImport } from './routes/dashboard.employer'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as DashboardProviderWalletRouteImport } from './routes/dashboard.provider.wallet'
 import { Route as DashboardProviderReviewsRouteImport } from './routes/dashboard.provider.reviews'
 import { Route as DashboardProviderPortfolioRouteImport } from './routes/dashboard.provider.portfolio'
@@ -105,6 +107,11 @@ const CguRoute = CguRouteImport.update({
   path: '/cgu',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -129,6 +136,11 @@ const DashboardEmployerRoute = DashboardEmployerRouteImport.update({
   id: '/dashboard/employer',
   path: '/dashboard/employer',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
 } as any)
 const DashboardProviderWalletRoute = DashboardProviderWalletRouteImport.update({
   id: '/wallet',
@@ -233,6 +245,7 @@ const DashboardEmployerApplicationsRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/cgu': typeof CguRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
@@ -245,6 +258,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
+  '/admin/users': typeof AdminUsersRoute
   '/dashboard/employer': typeof DashboardEmployerRouteWithChildren
   '/dashboard/ngo': typeof DashboardNgoRouteWithChildren
   '/dashboard/provider': typeof DashboardProviderRouteWithChildren
@@ -270,6 +284,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/cgu': typeof CguRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
@@ -282,6 +297,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
+  '/admin/users': typeof AdminUsersRoute
   '/dashboard/employer': typeof DashboardEmployerRouteWithChildren
   '/dashboard/ngo': typeof DashboardNgoRouteWithChildren
   '/dashboard/provider': typeof DashboardProviderRouteWithChildren
@@ -308,6 +324,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/cgu': typeof CguRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
@@ -320,6 +337,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
+  '/admin/users': typeof AdminUsersRoute
   '/dashboard/employer': typeof DashboardEmployerRouteWithChildren
   '/dashboard/ngo': typeof DashboardNgoRouteWithChildren
   '/dashboard/provider': typeof DashboardProviderRouteWithChildren
@@ -347,6 +365,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/cgu'
     | '/contact'
     | '/faq'
@@ -359,6 +378,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/signup'
     | '/verify-otp'
+    | '/admin/users'
     | '/dashboard/employer'
     | '/dashboard/ngo'
     | '/dashboard/provider'
@@ -384,6 +404,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/cgu'
     | '/contact'
     | '/faq'
@@ -396,6 +417,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/signup'
     | '/verify-otp'
+    | '/admin/users'
     | '/dashboard/employer'
     | '/dashboard/ngo'
     | '/dashboard/provider'
@@ -421,6 +443,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/cgu'
     | '/contact'
     | '/faq'
@@ -433,6 +456,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/signup'
     | '/verify-otp'
+    | '/admin/users'
     | '/dashboard/employer'
     | '/dashboard/ngo'
     | '/dashboard/provider'
@@ -459,6 +483,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   CguRoute: typeof CguRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
@@ -563,6 +588,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CguRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -597,6 +629,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/employer'
       preLoaderRoute: typeof DashboardEmployerRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/dashboard/provider/wallet': {
       id: '/dashboard/provider/wallet'
@@ -727,6 +766,16 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminUsersRoute: typeof AdminUsersRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminUsersRoute: AdminUsersRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface DashboardEmployerRouteChildren {
   DashboardEmployerApplicationsRoute: typeof DashboardEmployerApplicationsRoute
   DashboardEmployerCompanyRoute: typeof DashboardEmployerCompanyRoute
@@ -793,6 +842,7 @@ const DashboardProviderRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   CguRoute: CguRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
@@ -813,3 +863,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
