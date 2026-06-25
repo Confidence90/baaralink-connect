@@ -26,7 +26,12 @@ import { Route as ProfileProviderRouteImport } from './routes/profile.provider'
 import { Route as DashboardProviderRouteImport } from './routes/dashboard.provider'
 import { Route as DashboardNgoRouteImport } from './routes/dashboard.ngo'
 import { Route as DashboardEmployerRouteImport } from './routes/dashboard.employer'
+import { Route as DashboardProviderWalletRouteImport } from './routes/dashboard.provider.wallet'
+import { Route as DashboardProviderReviewsRouteImport } from './routes/dashboard.provider.reviews'
+import { Route as DashboardProviderPortfolioRouteImport } from './routes/dashboard.provider.portfolio'
+import { Route as DashboardProviderPlanningRouteImport } from './routes/dashboard.provider.planning'
 import { Route as DashboardProviderMissionsRouteImport } from './routes/dashboard.provider.missions'
+import { Route as DashboardProviderFormationsRouteImport } from './routes/dashboard.provider.formations'
 
 const VerifyOtpRoute = VerifyOtpRouteImport.update({
   id: '/verify-otp',
@@ -113,10 +118,39 @@ const DashboardEmployerRoute = DashboardEmployerRouteImport.update({
   path: '/dashboard/employer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardProviderWalletRoute = DashboardProviderWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => DashboardProviderRoute,
+} as any)
+const DashboardProviderReviewsRoute =
+  DashboardProviderReviewsRouteImport.update({
+    id: '/reviews',
+    path: '/reviews',
+    getParentRoute: () => DashboardProviderRoute,
+  } as any)
+const DashboardProviderPortfolioRoute =
+  DashboardProviderPortfolioRouteImport.update({
+    id: '/portfolio',
+    path: '/portfolio',
+    getParentRoute: () => DashboardProviderRoute,
+  } as any)
+const DashboardProviderPlanningRoute =
+  DashboardProviderPlanningRouteImport.update({
+    id: '/planning',
+    path: '/planning',
+    getParentRoute: () => DashboardProviderRoute,
+  } as any)
 const DashboardProviderMissionsRoute =
   DashboardProviderMissionsRouteImport.update({
     id: '/missions',
     path: '/missions',
+    getParentRoute: () => DashboardProviderRoute,
+  } as any)
+const DashboardProviderFormationsRoute =
+  DashboardProviderFormationsRouteImport.update({
+    id: '/formations',
+    path: '/formations',
     getParentRoute: () => DashboardProviderRoute,
   } as any)
 
@@ -138,7 +172,12 @@ export interface FileRoutesByFullPath {
   '/dashboard/ngo': typeof DashboardNgoRoute
   '/dashboard/provider': typeof DashboardProviderRouteWithChildren
   '/profile/provider': typeof ProfileProviderRoute
+  '/dashboard/provider/formations': typeof DashboardProviderFormationsRoute
   '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
+  '/dashboard/provider/planning': typeof DashboardProviderPlanningRoute
+  '/dashboard/provider/portfolio': typeof DashboardProviderPortfolioRoute
+  '/dashboard/provider/reviews': typeof DashboardProviderReviewsRoute
+  '/dashboard/provider/wallet': typeof DashboardProviderWalletRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -158,7 +197,12 @@ export interface FileRoutesByTo {
   '/dashboard/ngo': typeof DashboardNgoRoute
   '/dashboard/provider': typeof DashboardProviderRouteWithChildren
   '/profile/provider': typeof ProfileProviderRoute
+  '/dashboard/provider/formations': typeof DashboardProviderFormationsRoute
   '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
+  '/dashboard/provider/planning': typeof DashboardProviderPlanningRoute
+  '/dashboard/provider/portfolio': typeof DashboardProviderPortfolioRoute
+  '/dashboard/provider/reviews': typeof DashboardProviderReviewsRoute
+  '/dashboard/provider/wallet': typeof DashboardProviderWalletRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -179,7 +223,12 @@ export interface FileRoutesById {
   '/dashboard/ngo': typeof DashboardNgoRoute
   '/dashboard/provider': typeof DashboardProviderRouteWithChildren
   '/profile/provider': typeof ProfileProviderRoute
+  '/dashboard/provider/formations': typeof DashboardProviderFormationsRoute
   '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
+  '/dashboard/provider/planning': typeof DashboardProviderPlanningRoute
+  '/dashboard/provider/portfolio': typeof DashboardProviderPortfolioRoute
+  '/dashboard/provider/reviews': typeof DashboardProviderReviewsRoute
+  '/dashboard/provider/wallet': typeof DashboardProviderWalletRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -201,7 +250,12 @@ export interface FileRouteTypes {
     | '/dashboard/ngo'
     | '/dashboard/provider'
     | '/profile/provider'
+    | '/dashboard/provider/formations'
     | '/dashboard/provider/missions'
+    | '/dashboard/provider/planning'
+    | '/dashboard/provider/portfolio'
+    | '/dashboard/provider/reviews'
+    | '/dashboard/provider/wallet'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -221,7 +275,12 @@ export interface FileRouteTypes {
     | '/dashboard/ngo'
     | '/dashboard/provider'
     | '/profile/provider'
+    | '/dashboard/provider/formations'
     | '/dashboard/provider/missions'
+    | '/dashboard/provider/planning'
+    | '/dashboard/provider/portfolio'
+    | '/dashboard/provider/reviews'
+    | '/dashboard/provider/wallet'
   id:
     | '__root__'
     | '/'
@@ -241,7 +300,12 @@ export interface FileRouteTypes {
     | '/dashboard/ngo'
     | '/dashboard/provider'
     | '/profile/provider'
+    | '/dashboard/provider/formations'
     | '/dashboard/provider/missions'
+    | '/dashboard/provider/planning'
+    | '/dashboard/provider/portfolio'
+    | '/dashboard/provider/reviews'
+    | '/dashboard/provider/wallet'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -385,6 +449,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardEmployerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/provider/wallet': {
+      id: '/dashboard/provider/wallet'
+      path: '/wallet'
+      fullPath: '/dashboard/provider/wallet'
+      preLoaderRoute: typeof DashboardProviderWalletRouteImport
+      parentRoute: typeof DashboardProviderRoute
+    }
+    '/dashboard/provider/reviews': {
+      id: '/dashboard/provider/reviews'
+      path: '/reviews'
+      fullPath: '/dashboard/provider/reviews'
+      preLoaderRoute: typeof DashboardProviderReviewsRouteImport
+      parentRoute: typeof DashboardProviderRoute
+    }
+    '/dashboard/provider/portfolio': {
+      id: '/dashboard/provider/portfolio'
+      path: '/portfolio'
+      fullPath: '/dashboard/provider/portfolio'
+      preLoaderRoute: typeof DashboardProviderPortfolioRouteImport
+      parentRoute: typeof DashboardProviderRoute
+    }
+    '/dashboard/provider/planning': {
+      id: '/dashboard/provider/planning'
+      path: '/planning'
+      fullPath: '/dashboard/provider/planning'
+      preLoaderRoute: typeof DashboardProviderPlanningRouteImport
+      parentRoute: typeof DashboardProviderRoute
+    }
     '/dashboard/provider/missions': {
       id: '/dashboard/provider/missions'
       path: '/missions'
@@ -392,15 +484,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardProviderMissionsRouteImport
       parentRoute: typeof DashboardProviderRoute
     }
+    '/dashboard/provider/formations': {
+      id: '/dashboard/provider/formations'
+      path: '/formations'
+      fullPath: '/dashboard/provider/formations'
+      preLoaderRoute: typeof DashboardProviderFormationsRouteImport
+      parentRoute: typeof DashboardProviderRoute
+    }
   }
 }
 
 interface DashboardProviderRouteChildren {
+  DashboardProviderFormationsRoute: typeof DashboardProviderFormationsRoute
   DashboardProviderMissionsRoute: typeof DashboardProviderMissionsRoute
+  DashboardProviderPlanningRoute: typeof DashboardProviderPlanningRoute
+  DashboardProviderPortfolioRoute: typeof DashboardProviderPortfolioRoute
+  DashboardProviderReviewsRoute: typeof DashboardProviderReviewsRoute
+  DashboardProviderWalletRoute: typeof DashboardProviderWalletRoute
 }
 
 const DashboardProviderRouteChildren: DashboardProviderRouteChildren = {
+  DashboardProviderFormationsRoute: DashboardProviderFormationsRoute,
   DashboardProviderMissionsRoute: DashboardProviderMissionsRoute,
+  DashboardProviderPlanningRoute: DashboardProviderPlanningRoute,
+  DashboardProviderPortfolioRoute: DashboardProviderPortfolioRoute,
+  DashboardProviderReviewsRoute: DashboardProviderReviewsRoute,
+  DashboardProviderWalletRoute: DashboardProviderWalletRoute,
 }
 
 const DashboardProviderRouteWithChildren =
