@@ -65,7 +65,7 @@ export function PlaceholderSection({
       {ctaLabel && ctaTo && (
         <div className="mt-6">
           <Button variant="brand" size="sm" asChild>
-            <Link to={ctaTo}>{ctaLabel}</Link>
+            <Link to={ctaTo as string}>{ctaLabel}</Link>
           </Button>
         </div>
       )}
