@@ -54,7 +54,7 @@ function ProviderMissions() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold truncate">{j.title}</span>
-                    <StatusBadge variant="info">{statusLabel(j.status)}</StatusBadge>
+                    <StatusBadge status="info">{statusLabel(j.status)}</StatusBadge>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1 flex items-center gap-3">
                     <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" /> {j.city}</span>
