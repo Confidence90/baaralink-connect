@@ -26,6 +26,7 @@ import { Route as ProfileProviderRouteImport } from './routes/profile.provider'
 import { Route as DashboardProviderRouteImport } from './routes/dashboard.provider'
 import { Route as DashboardNgoRouteImport } from './routes/dashboard.ngo'
 import { Route as DashboardEmployerRouteImport } from './routes/dashboard.employer'
+import { Route as DashboardProviderMissionsRouteImport } from './routes/dashboard.provider.missions'
 
 const VerifyOtpRoute = VerifyOtpRouteImport.update({
   id: '/verify-otp',
@@ -112,6 +113,12 @@ const DashboardEmployerRoute = DashboardEmployerRouteImport.update({
   path: '/dashboard/employer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardProviderMissionsRoute =
+  DashboardProviderMissionsRouteImport.update({
+    id: '/missions',
+    path: '/missions',
+    getParentRoute: () => DashboardProviderRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -129,8 +136,9 @@ export interface FileRoutesByFullPath {
   '/verify-otp': typeof VerifyOtpRoute
   '/dashboard/employer': typeof DashboardEmployerRoute
   '/dashboard/ngo': typeof DashboardNgoRoute
-  '/dashboard/provider': typeof DashboardProviderRoute
+  '/dashboard/provider': typeof DashboardProviderRouteWithChildren
   '/profile/provider': typeof ProfileProviderRoute
+  '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -148,8 +156,9 @@ export interface FileRoutesByTo {
   '/verify-otp': typeof VerifyOtpRoute
   '/dashboard/employer': typeof DashboardEmployerRoute
   '/dashboard/ngo': typeof DashboardNgoRoute
-  '/dashboard/provider': typeof DashboardProviderRoute
+  '/dashboard/provider': typeof DashboardProviderRouteWithChildren
   '/profile/provider': typeof ProfileProviderRoute
+  '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -168,8 +177,9 @@ export interface FileRoutesById {
   '/verify-otp': typeof VerifyOtpRoute
   '/dashboard/employer': typeof DashboardEmployerRoute
   '/dashboard/ngo': typeof DashboardNgoRoute
-  '/dashboard/provider': typeof DashboardProviderRoute
+  '/dashboard/provider': typeof DashboardProviderRouteWithChildren
   '/profile/provider': typeof ProfileProviderRoute
+  '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/dashboard/ngo'
     | '/dashboard/provider'
     | '/profile/provider'
+    | '/dashboard/provider/missions'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/dashboard/ngo'
     | '/dashboard/provider'
     | '/profile/provider'
+    | '/dashboard/provider/missions'
   id:
     | '__root__'
     | '/'
@@ -229,6 +241,7 @@ export interface FileRouteTypes {
     | '/dashboard/ngo'
     | '/dashboard/provider'
     | '/profile/provider'
+    | '/dashboard/provider/missions'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -247,7 +260,7 @@ export interface RootRouteChildren {
   VerifyOtpRoute: typeof VerifyOtpRoute
   DashboardEmployerRoute: typeof DashboardEmployerRoute
   DashboardNgoRoute: typeof DashboardNgoRoute
-  DashboardProviderRoute: typeof DashboardProviderRoute
+  DashboardProviderRoute: typeof DashboardProviderRouteWithChildren
   ProfileProviderRoute: typeof ProfileProviderRoute
 }
 
@@ -372,8 +385,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardEmployerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/provider/missions': {
+      id: '/dashboard/provider/missions'
+      path: '/missions'
+      fullPath: '/dashboard/provider/missions'
+      preLoaderRoute: typeof DashboardProviderMissionsRouteImport
+      parentRoute: typeof DashboardProviderRoute
+    }
   }
 }
+
+interface DashboardProviderRouteChildren {
+  DashboardProviderMissionsRoute: typeof DashboardProviderMissionsRoute
+}
+
+const DashboardProviderRouteChildren: DashboardProviderRouteChildren = {
+  DashboardProviderMissionsRoute: DashboardProviderMissionsRoute,
+}
+
+const DashboardProviderRouteWithChildren =
+  DashboardProviderRoute._addFileChildren(DashboardProviderRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -391,7 +422,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyOtpRoute: VerifyOtpRoute,
   DashboardEmployerRoute: DashboardEmployerRoute,
   DashboardNgoRoute: DashboardNgoRoute,
-  DashboardProviderRoute: DashboardProviderRoute,
+  DashboardProviderRoute: DashboardProviderRouteWithChildren,
   ProfileProviderRoute: ProfileProviderRoute,
 }
 export const routeTree = rootRouteImport
