@@ -33,6 +33,8 @@ import { Route as DashboardProviderPlanningRouteImport } from './routes/dashboar
 import { Route as DashboardProviderMissionsRouteImport } from './routes/dashboard.provider.missions'
 import { Route as DashboardProviderFormationsRouteImport } from './routes/dashboard.provider.formations'
 import { Route as DashboardEmployerJobsRouteImport } from './routes/dashboard.employer.jobs'
+import { Route as DashboardEmployerCompanyRouteImport } from './routes/dashboard.employer.company'
+import { Route as DashboardEmployerApplicationsRouteImport } from './routes/dashboard.employer.applications'
 
 const VerifyOtpRoute = VerifyOtpRouteImport.update({
   id: '/verify-otp',
@@ -159,6 +161,18 @@ const DashboardEmployerJobsRoute = DashboardEmployerJobsRouteImport.update({
   path: '/jobs',
   getParentRoute: () => DashboardEmployerRoute,
 } as any)
+const DashboardEmployerCompanyRoute =
+  DashboardEmployerCompanyRouteImport.update({
+    id: '/company',
+    path: '/company',
+    getParentRoute: () => DashboardEmployerRoute,
+  } as any)
+const DashboardEmployerApplicationsRoute =
+  DashboardEmployerApplicationsRouteImport.update({
+    id: '/applications',
+    path: '/applications',
+    getParentRoute: () => DashboardEmployerRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -178,6 +192,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/ngo': typeof DashboardNgoRoute
   '/dashboard/provider': typeof DashboardProviderRouteWithChildren
   '/profile/provider': typeof ProfileProviderRoute
+  '/dashboard/employer/applications': typeof DashboardEmployerApplicationsRoute
+  '/dashboard/employer/company': typeof DashboardEmployerCompanyRoute
   '/dashboard/employer/jobs': typeof DashboardEmployerJobsRoute
   '/dashboard/provider/formations': typeof DashboardProviderFormationsRoute
   '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
@@ -204,6 +220,8 @@ export interface FileRoutesByTo {
   '/dashboard/ngo': typeof DashboardNgoRoute
   '/dashboard/provider': typeof DashboardProviderRouteWithChildren
   '/profile/provider': typeof ProfileProviderRoute
+  '/dashboard/employer/applications': typeof DashboardEmployerApplicationsRoute
+  '/dashboard/employer/company': typeof DashboardEmployerCompanyRoute
   '/dashboard/employer/jobs': typeof DashboardEmployerJobsRoute
   '/dashboard/provider/formations': typeof DashboardProviderFormationsRoute
   '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
@@ -231,6 +249,8 @@ export interface FileRoutesById {
   '/dashboard/ngo': typeof DashboardNgoRoute
   '/dashboard/provider': typeof DashboardProviderRouteWithChildren
   '/profile/provider': typeof ProfileProviderRoute
+  '/dashboard/employer/applications': typeof DashboardEmployerApplicationsRoute
+  '/dashboard/employer/company': typeof DashboardEmployerCompanyRoute
   '/dashboard/employer/jobs': typeof DashboardEmployerJobsRoute
   '/dashboard/provider/formations': typeof DashboardProviderFormationsRoute
   '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
@@ -259,6 +279,8 @@ export interface FileRouteTypes {
     | '/dashboard/ngo'
     | '/dashboard/provider'
     | '/profile/provider'
+    | '/dashboard/employer/applications'
+    | '/dashboard/employer/company'
     | '/dashboard/employer/jobs'
     | '/dashboard/provider/formations'
     | '/dashboard/provider/missions'
@@ -285,6 +307,8 @@ export interface FileRouteTypes {
     | '/dashboard/ngo'
     | '/dashboard/provider'
     | '/profile/provider'
+    | '/dashboard/employer/applications'
+    | '/dashboard/employer/company'
     | '/dashboard/employer/jobs'
     | '/dashboard/provider/formations'
     | '/dashboard/provider/missions'
@@ -311,6 +335,8 @@ export interface FileRouteTypes {
     | '/dashboard/ngo'
     | '/dashboard/provider'
     | '/profile/provider'
+    | '/dashboard/employer/applications'
+    | '/dashboard/employer/company'
     | '/dashboard/employer/jobs'
     | '/dashboard/provider/formations'
     | '/dashboard/provider/missions'
@@ -510,14 +536,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardEmployerJobsRouteImport
       parentRoute: typeof DashboardEmployerRoute
     }
+    '/dashboard/employer/company': {
+      id: '/dashboard/employer/company'
+      path: '/company'
+      fullPath: '/dashboard/employer/company'
+      preLoaderRoute: typeof DashboardEmployerCompanyRouteImport
+      parentRoute: typeof DashboardEmployerRoute
+    }
+    '/dashboard/employer/applications': {
+      id: '/dashboard/employer/applications'
+      path: '/applications'
+      fullPath: '/dashboard/employer/applications'
+      preLoaderRoute: typeof DashboardEmployerApplicationsRouteImport
+      parentRoute: typeof DashboardEmployerRoute
+    }
   }
 }
 
 interface DashboardEmployerRouteChildren {
+  DashboardEmployerApplicationsRoute: typeof DashboardEmployerApplicationsRoute
+  DashboardEmployerCompanyRoute: typeof DashboardEmployerCompanyRoute
   DashboardEmployerJobsRoute: typeof DashboardEmployerJobsRoute
 }
 
 const DashboardEmployerRouteChildren: DashboardEmployerRouteChildren = {
+  DashboardEmployerApplicationsRoute: DashboardEmployerApplicationsRoute,
+  DashboardEmployerCompanyRoute: DashboardEmployerCompanyRoute,
   DashboardEmployerJobsRoute: DashboardEmployerJobsRoute,
 }
 
@@ -567,3 +611,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
