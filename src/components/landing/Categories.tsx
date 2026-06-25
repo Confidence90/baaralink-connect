@@ -12,13 +12,13 @@ export function Categories() {
             <h2 className="mt-2 text-3xl lg:text-4xl font-bold tracking-tight">Explorez par métier</h2>
             <p className="mt-2 text-muted-foreground max-w-xl">Plus de 5 000 prestataires et offres dans toutes les filières clés du Mali.</p>
           </div>
-          <Link to="/" className="hidden md:inline text-sm font-medium text-primary hover:underline">Voir tout →</Link>
+          <Link to="/search" className="hidden md:inline text-sm font-medium text-primary hover:underline">Voir tout →</Link>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {categories.map((c) => {
             const Icon = (Icons as any)[c.icon] || Icons.Briefcase;
             return (
-              <Link key={c.slug} to="/" className="group rounded-2xl border bg-card p-5 hover-lift transition-all">
+              <Link key={c.slug} to="/search" className="group rounded-2xl border bg-card p-5 hover-lift transition-all">
                 <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${c.color}`}>
                   <Icon className="h-6 w-6" />
                 </div>

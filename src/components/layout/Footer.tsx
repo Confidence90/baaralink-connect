@@ -30,11 +30,11 @@ export function Footer() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-foreground mb-4">Plateforme</p>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/" className="hover:text-primary">Trouver un emploi</Link></li>
-              <li><Link to="/" className="hover:text-primary">Trouver un prestataire</Link></li>
-              <li><Link to="/" className="hover:text-primary">Formations</Link></li>
-              <li><Link to="/" className="hover:text-primary">Pour entreprises</Link></li>
-              <li><Link to="/" className="hover:text-primary">Pour ONG</Link></li>
+              <li><Link to="/search" className="hover:text-primary">Trouver un emploi</Link></li>
+              <li><Link to="/search" className="hover:text-primary">Trouver un prestataire</Link></li>
+              <li><Link to="/formations" className="hover:text-primary">Formations</Link></li>
+              <li><Link to="/dashboard/employer" className="hover:text-primary">Pour entreprises</Link></li>
+              <li><Link to="/dashboard/ngo" className="hover:text-primary">Pour ONG</Link></li>
             </ul>
           </div>
           <div>
