@@ -16,43 +16,44 @@ const menus: Record<Role, { label: string; items: { to: string; icon: LucideIcon
       { to: "/dashboard/provider", icon: LayoutDashboard, label: "Vue d'ensemble" },
       { to: "/search", icon: Briefcase, label: "Trouver des missions" },
       { to: "/messages", icon: MessageSquare, label: "Messages", badge: "3" },
-      { to: "/dashboard/provider", icon: Calendar, label: "Planning" },
-      { to: "/dashboard/provider", icon: Wallet, label: "Wallet" },
-      { to: "/dashboard/provider", icon: Star, label: "Avis clients" },
+      { to: "/dashboard/provider/missions", icon: Briefcase, label: "Mes missions" },
+      { to: "/dashboard/provider/planning", icon: Calendar, label: "Planning" },
+      { to: "/dashboard/provider/wallet",   icon: Wallet,   label: "Wallet" },
+      { to: "/dashboard/provider/reviews",  icon: Star,     label: "Avis clients" },
     ]},
     { label: "Profil", items: [
-      { to: "/dashboard/provider", icon: Sparkles, label: "Portfolio" },
-      { to: "/dashboard/provider", icon: GraduationCap, label: "Formations" },
+      { to: "/dashboard/provider/portfolio",  icon: Sparkles,     label: "Portfolio" },
+      { to: "/dashboard/provider/formations", icon: GraduationCap, label: "Formations" },
       { to: "/profile/provider", icon: Settings, label: "Mon profil" },
     ]},
   ],
   employer: [
     { label: "Recrutement", items: [
       { to: "/dashboard/employer", icon: LayoutDashboard, label: "Vue d'ensemble" },
-      { to: "/dashboard/employer", icon: Briefcase, label: "Mes offres" },
-      { to: "/dashboard/employer", icon: Users, label: "Candidatures", badge: "47" },
+      { to: "/dashboard/employer/jobs",         icon: Briefcase, label: "Mes offres" },
+      { to: "/dashboard/employer/applications", icon: Users,     label: "Candidatures", badge: "47" },
       { to: "/search", icon: Target, label: "Sourcing talents" },
       { to: "/messages", icon: MessageSquare, label: "Messages" },
     ]},
     { label: "Entreprise", items: [
-      { to: "/dashboard/employer", icon: Building2, label: "Profil entreprise" },
-      { to: "/dashboard/employer", icon: FileText, label: "Factures" },
-      { to: "/dashboard/employer", icon: BarChart3, label: "Statistiques" },
-      { to: "/dashboard/employer", icon: Settings, label: "Paramètres" },
+      { to: "/dashboard/employer/company",  icon: Building2, label: "Profil entreprise" },
+      { to: "/dashboard/employer/invoices", icon: FileText,  label: "Factures" },
+      { to: "/dashboard/employer/stats",    icon: BarChart3, label: "Statistiques" },
+      { to: "/dashboard/employer/settings", icon: Settings,  label: "Paramètres" },
     ]},
   ],
   ngo: [
     { label: "Programmes", items: [
       { to: "/dashboard/ngo", icon: LayoutDashboard, label: "Vue d'ensemble" },
-      { to: "/dashboard/ngo", icon: Users, label: "Cohortes" },
-      { to: "/dashboard/ngo", icon: Target, label: "Bénéficiaires" },
-      { to: "/dashboard/ngo", icon: MapPin, label: "Carte d'impact" },
+      { to: "/dashboard/ngo/cohorts",       icon: Users,  label: "Cohortes" },
+      { to: "/dashboard/ngo/beneficiaries", icon: Target, label: "Bénéficiaires" },
+      { to: "/dashboard/ngo/map",           icon: MapPin, label: "Carte d'impact" },
     ]},
     { label: "Pilotage", items: [
-      { to: "/dashboard/ngo", icon: BarChart3, label: "Analytics" },
-      { to: "/dashboard/ngo", icon: FileText, label: "Rapports bailleurs" },
+      { to: "/dashboard/ngo/analytics", icon: BarChart3, label: "Analytics" },
+      { to: "/dashboard/ngo/reports",   icon: FileText,  label: "Rapports bailleurs" },
       { to: "/messages", icon: MessageSquare, label: "Messages" },
-      { to: "/dashboard/ngo", icon: Settings, label: "Paramètres" },
+      { to: "/dashboard/ngo/settings",  icon: Settings,  label: "Paramètres" },
     ]},
   ],
 };
@@ -116,10 +117,11 @@ export function DashboardSidebar({ role }: { role: Role }) {
             <p className="px-2 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{group.label}</p>
             <ul className="space-y-1">
               {group.items.map((it, i) => {
-                const active = pathname === it.to && i === 0;
+                const active = pathname === it.to;
                 return (
                   <li key={`${it.label}-${i}`}>
-                    <Link to={it.to} className={cn(
+                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                    <Link to={it.to as any} className={cn(
                       "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
                       active
                         ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-soft"

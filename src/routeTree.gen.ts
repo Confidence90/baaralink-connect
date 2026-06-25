@@ -14,18 +14,43 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as FormationsRouteImport } from './routes/formations'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CguRouteImport } from './routes/cgu'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProfileProviderRouteImport } from './routes/profile.provider'
+import { Route as FormationsIdRouteImport } from './routes/formations.$id'
 import { Route as DashboardProviderRouteImport } from './routes/dashboard.provider'
 import { Route as DashboardNgoRouteImport } from './routes/dashboard.ngo'
 import { Route as DashboardEmployerRouteImport } from './routes/dashboard.employer'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
+import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as DashboardProviderWalletRouteImport } from './routes/dashboard.provider.wallet'
+import { Route as DashboardProviderReviewsRouteImport } from './routes/dashboard.provider.reviews'
+import { Route as DashboardProviderPortfolioRouteImport } from './routes/dashboard.provider.portfolio'
+import { Route as DashboardProviderPlanningRouteImport } from './routes/dashboard.provider.planning'
+import { Route as DashboardProviderMissionsRouteImport } from './routes/dashboard.provider.missions'
+import { Route as DashboardProviderFormationsRouteImport } from './routes/dashboard.provider.formations'
+import { Route as DashboardNgoSettingsRouteImport } from './routes/dashboard.ngo.settings'
+import { Route as DashboardNgoReportsRouteImport } from './routes/dashboard.ngo.reports'
+import { Route as DashboardNgoMapRouteImport } from './routes/dashboard.ngo.map'
+import { Route as DashboardNgoCohortsRouteImport } from './routes/dashboard.ngo.cohorts'
+import { Route as DashboardNgoBeneficiariesRouteImport } from './routes/dashboard.ngo.beneficiaries'
+import { Route as DashboardNgoAnalyticsRouteImport } from './routes/dashboard.ngo.analytics'
+import { Route as DashboardEmployerStatsRouteImport } from './routes/dashboard.employer.stats'
+import { Route as DashboardEmployerSettingsRouteImport } from './routes/dashboard.employer.settings'
+import { Route as DashboardEmployerJobsRouteImport } from './routes/dashboard.employer.jobs'
+import { Route as DashboardEmployerInvoicesRouteImport } from './routes/dashboard.employer.invoices'
+import { Route as DashboardEmployerCompanyRouteImport } from './routes/dashboard.employer.company'
+import { Route as DashboardEmployerApplicationsRouteImport } from './routes/dashboard.employer.applications'
 
 const VerifyOtpRoute = VerifyOtpRouteImport.update({
   id: '/verify-otp',
@@ -52,6 +77,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaymentsRoute = PaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MessagesRoute = MessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
@@ -65,6 +95,11 @@ const LoginRoute = LoginRouteImport.update({
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FormationsRoute = FormationsRouteImport.update({
+  id: '/formations',
+  path: '/formations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -87,6 +122,11 @@ const CguRoute = CguRouteImport.update({
   path: '/cgu',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -96,6 +136,11 @@ const ProfileProviderRoute = ProfileProviderRouteImport.update({
   id: '/profile/provider',
   path: '/profile/provider',
   getParentRoute: () => rootRouteImport,
+} as any)
+const FormationsIdRoute = FormationsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => FormationsRoute,
 } as any)
 const DashboardProviderRoute = DashboardProviderRouteImport.update({
   id: '/dashboard/provider',
@@ -112,142 +157,410 @@ const DashboardEmployerRoute = DashboardEmployerRouteImport.update({
   path: '/dashboard/employer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminJobsRoute = AdminJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AdminRoute,
+} as any)
+const DashboardProviderWalletRoute = DashboardProviderWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => DashboardProviderRoute,
+} as any)
+const DashboardProviderReviewsRoute =
+  DashboardProviderReviewsRouteImport.update({
+    id: '/reviews',
+    path: '/reviews',
+    getParentRoute: () => DashboardProviderRoute,
+  } as any)
+const DashboardProviderPortfolioRoute =
+  DashboardProviderPortfolioRouteImport.update({
+    id: '/portfolio',
+    path: '/portfolio',
+    getParentRoute: () => DashboardProviderRoute,
+  } as any)
+const DashboardProviderPlanningRoute =
+  DashboardProviderPlanningRouteImport.update({
+    id: '/planning',
+    path: '/planning',
+    getParentRoute: () => DashboardProviderRoute,
+  } as any)
+const DashboardProviderMissionsRoute =
+  DashboardProviderMissionsRouteImport.update({
+    id: '/missions',
+    path: '/missions',
+    getParentRoute: () => DashboardProviderRoute,
+  } as any)
+const DashboardProviderFormationsRoute =
+  DashboardProviderFormationsRouteImport.update({
+    id: '/formations',
+    path: '/formations',
+    getParentRoute: () => DashboardProviderRoute,
+  } as any)
+const DashboardNgoSettingsRoute = DashboardNgoSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DashboardNgoRoute,
+} as any)
+const DashboardNgoReportsRoute = DashboardNgoReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => DashboardNgoRoute,
+} as any)
+const DashboardNgoMapRoute = DashboardNgoMapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => DashboardNgoRoute,
+} as any)
+const DashboardNgoCohortsRoute = DashboardNgoCohortsRouteImport.update({
+  id: '/cohorts',
+  path: '/cohorts',
+  getParentRoute: () => DashboardNgoRoute,
+} as any)
+const DashboardNgoBeneficiariesRoute =
+  DashboardNgoBeneficiariesRouteImport.update({
+    id: '/beneficiaries',
+    path: '/beneficiaries',
+    getParentRoute: () => DashboardNgoRoute,
+  } as any)
+const DashboardNgoAnalyticsRoute = DashboardNgoAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => DashboardNgoRoute,
+} as any)
+const DashboardEmployerStatsRoute = DashboardEmployerStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => DashboardEmployerRoute,
+} as any)
+const DashboardEmployerSettingsRoute =
+  DashboardEmployerSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => DashboardEmployerRoute,
+  } as any)
+const DashboardEmployerJobsRoute = DashboardEmployerJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => DashboardEmployerRoute,
+} as any)
+const DashboardEmployerInvoicesRoute =
+  DashboardEmployerInvoicesRouteImport.update({
+    id: '/invoices',
+    path: '/invoices',
+    getParentRoute: () => DashboardEmployerRoute,
+  } as any)
+const DashboardEmployerCompanyRoute =
+  DashboardEmployerCompanyRouteImport.update({
+    id: '/company',
+    path: '/company',
+    getParentRoute: () => DashboardEmployerRoute,
+  } as any)
+const DashboardEmployerApplicationsRoute =
+  DashboardEmployerApplicationsRouteImport.update({
+    id: '/applications',
+    path: '/applications',
+    getParentRoute: () => DashboardEmployerRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/cgu': typeof CguRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/formations': typeof FormationsRouteWithChildren
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
+  '/payments': typeof PaymentsRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
-  '/dashboard/employer': typeof DashboardEmployerRoute
-  '/dashboard/ngo': typeof DashboardNgoRoute
-  '/dashboard/provider': typeof DashboardProviderRoute
+  '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/jobs': typeof AdminJobsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/dashboard/employer': typeof DashboardEmployerRouteWithChildren
+  '/dashboard/ngo': typeof DashboardNgoRouteWithChildren
+  '/dashboard/provider': typeof DashboardProviderRouteWithChildren
+  '/formations/$id': typeof FormationsIdRoute
   '/profile/provider': typeof ProfileProviderRoute
+  '/dashboard/employer/applications': typeof DashboardEmployerApplicationsRoute
+  '/dashboard/employer/company': typeof DashboardEmployerCompanyRoute
+  '/dashboard/employer/invoices': typeof DashboardEmployerInvoicesRoute
+  '/dashboard/employer/jobs': typeof DashboardEmployerJobsRoute
+  '/dashboard/employer/settings': typeof DashboardEmployerSettingsRoute
+  '/dashboard/employer/stats': typeof DashboardEmployerStatsRoute
+  '/dashboard/ngo/analytics': typeof DashboardNgoAnalyticsRoute
+  '/dashboard/ngo/beneficiaries': typeof DashboardNgoBeneficiariesRoute
+  '/dashboard/ngo/cohorts': typeof DashboardNgoCohortsRoute
+  '/dashboard/ngo/map': typeof DashboardNgoMapRoute
+  '/dashboard/ngo/reports': typeof DashboardNgoReportsRoute
+  '/dashboard/ngo/settings': typeof DashboardNgoSettingsRoute
+  '/dashboard/provider/formations': typeof DashboardProviderFormationsRoute
+  '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
+  '/dashboard/provider/planning': typeof DashboardProviderPlanningRoute
+  '/dashboard/provider/portfolio': typeof DashboardProviderPortfolioRoute
+  '/dashboard/provider/reviews': typeof DashboardProviderReviewsRoute
+  '/dashboard/provider/wallet': typeof DashboardProviderWalletRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/cgu': typeof CguRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/formations': typeof FormationsRouteWithChildren
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
+  '/payments': typeof PaymentsRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
-  '/dashboard/employer': typeof DashboardEmployerRoute
-  '/dashboard/ngo': typeof DashboardNgoRoute
-  '/dashboard/provider': typeof DashboardProviderRoute
+  '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/jobs': typeof AdminJobsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/dashboard/employer': typeof DashboardEmployerRouteWithChildren
+  '/dashboard/ngo': typeof DashboardNgoRouteWithChildren
+  '/dashboard/provider': typeof DashboardProviderRouteWithChildren
+  '/formations/$id': typeof FormationsIdRoute
   '/profile/provider': typeof ProfileProviderRoute
+  '/dashboard/employer/applications': typeof DashboardEmployerApplicationsRoute
+  '/dashboard/employer/company': typeof DashboardEmployerCompanyRoute
+  '/dashboard/employer/invoices': typeof DashboardEmployerInvoicesRoute
+  '/dashboard/employer/jobs': typeof DashboardEmployerJobsRoute
+  '/dashboard/employer/settings': typeof DashboardEmployerSettingsRoute
+  '/dashboard/employer/stats': typeof DashboardEmployerStatsRoute
+  '/dashboard/ngo/analytics': typeof DashboardNgoAnalyticsRoute
+  '/dashboard/ngo/beneficiaries': typeof DashboardNgoBeneficiariesRoute
+  '/dashboard/ngo/cohorts': typeof DashboardNgoCohortsRoute
+  '/dashboard/ngo/map': typeof DashboardNgoMapRoute
+  '/dashboard/ngo/reports': typeof DashboardNgoReportsRoute
+  '/dashboard/ngo/settings': typeof DashboardNgoSettingsRoute
+  '/dashboard/provider/formations': typeof DashboardProviderFormationsRoute
+  '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
+  '/dashboard/provider/planning': typeof DashboardProviderPlanningRoute
+  '/dashboard/provider/portfolio': typeof DashboardProviderPortfolioRoute
+  '/dashboard/provider/reviews': typeof DashboardProviderReviewsRoute
+  '/dashboard/provider/wallet': typeof DashboardProviderWalletRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/cgu': typeof CguRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/formations': typeof FormationsRouteWithChildren
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
+  '/payments': typeof PaymentsRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
-  '/dashboard/employer': typeof DashboardEmployerRoute
-  '/dashboard/ngo': typeof DashboardNgoRoute
-  '/dashboard/provider': typeof DashboardProviderRoute
+  '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/jobs': typeof AdminJobsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/dashboard/employer': typeof DashboardEmployerRouteWithChildren
+  '/dashboard/ngo': typeof DashboardNgoRouteWithChildren
+  '/dashboard/provider': typeof DashboardProviderRouteWithChildren
+  '/formations/$id': typeof FormationsIdRoute
   '/profile/provider': typeof ProfileProviderRoute
+  '/dashboard/employer/applications': typeof DashboardEmployerApplicationsRoute
+  '/dashboard/employer/company': typeof DashboardEmployerCompanyRoute
+  '/dashboard/employer/invoices': typeof DashboardEmployerInvoicesRoute
+  '/dashboard/employer/jobs': typeof DashboardEmployerJobsRoute
+  '/dashboard/employer/settings': typeof DashboardEmployerSettingsRoute
+  '/dashboard/employer/stats': typeof DashboardEmployerStatsRoute
+  '/dashboard/ngo/analytics': typeof DashboardNgoAnalyticsRoute
+  '/dashboard/ngo/beneficiaries': typeof DashboardNgoBeneficiariesRoute
+  '/dashboard/ngo/cohorts': typeof DashboardNgoCohortsRoute
+  '/dashboard/ngo/map': typeof DashboardNgoMapRoute
+  '/dashboard/ngo/reports': typeof DashboardNgoReportsRoute
+  '/dashboard/ngo/settings': typeof DashboardNgoSettingsRoute
+  '/dashboard/provider/formations': typeof DashboardProviderFormationsRoute
+  '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
+  '/dashboard/provider/planning': typeof DashboardProviderPlanningRoute
+  '/dashboard/provider/portfolio': typeof DashboardProviderPortfolioRoute
+  '/dashboard/provider/reviews': typeof DashboardProviderReviewsRoute
+  '/dashboard/provider/wallet': typeof DashboardProviderWalletRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/cgu'
     | '/contact'
     | '/faq'
     | '/forgot-password'
+    | '/formations'
     | '/help'
     | '/login'
     | '/messages'
+    | '/payments'
     | '/privacy'
     | '/reset-password'
     | '/search'
     | '/signup'
     | '/verify-otp'
+    | '/admin/categories'
+    | '/admin/jobs'
+    | '/admin/users'
     | '/dashboard/employer'
     | '/dashboard/ngo'
     | '/dashboard/provider'
+    | '/formations/$id'
     | '/profile/provider'
+    | '/dashboard/employer/applications'
+    | '/dashboard/employer/company'
+    | '/dashboard/employer/invoices'
+    | '/dashboard/employer/jobs'
+    | '/dashboard/employer/settings'
+    | '/dashboard/employer/stats'
+    | '/dashboard/ngo/analytics'
+    | '/dashboard/ngo/beneficiaries'
+    | '/dashboard/ngo/cohorts'
+    | '/dashboard/ngo/map'
+    | '/dashboard/ngo/reports'
+    | '/dashboard/ngo/settings'
+    | '/dashboard/provider/formations'
+    | '/dashboard/provider/missions'
+    | '/dashboard/provider/planning'
+    | '/dashboard/provider/portfolio'
+    | '/dashboard/provider/reviews'
+    | '/dashboard/provider/wallet'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/cgu'
     | '/contact'
     | '/faq'
     | '/forgot-password'
+    | '/formations'
     | '/help'
     | '/login'
     | '/messages'
+    | '/payments'
     | '/privacy'
     | '/reset-password'
     | '/search'
     | '/signup'
     | '/verify-otp'
+    | '/admin/categories'
+    | '/admin/jobs'
+    | '/admin/users'
     | '/dashboard/employer'
     | '/dashboard/ngo'
     | '/dashboard/provider'
+    | '/formations/$id'
     | '/profile/provider'
+    | '/dashboard/employer/applications'
+    | '/dashboard/employer/company'
+    | '/dashboard/employer/invoices'
+    | '/dashboard/employer/jobs'
+    | '/dashboard/employer/settings'
+    | '/dashboard/employer/stats'
+    | '/dashboard/ngo/analytics'
+    | '/dashboard/ngo/beneficiaries'
+    | '/dashboard/ngo/cohorts'
+    | '/dashboard/ngo/map'
+    | '/dashboard/ngo/reports'
+    | '/dashboard/ngo/settings'
+    | '/dashboard/provider/formations'
+    | '/dashboard/provider/missions'
+    | '/dashboard/provider/planning'
+    | '/dashboard/provider/portfolio'
+    | '/dashboard/provider/reviews'
+    | '/dashboard/provider/wallet'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/cgu'
     | '/contact'
     | '/faq'
     | '/forgot-password'
+    | '/formations'
     | '/help'
     | '/login'
     | '/messages'
+    | '/payments'
     | '/privacy'
     | '/reset-password'
     | '/search'
     | '/signup'
     | '/verify-otp'
+    | '/admin/categories'
+    | '/admin/jobs'
+    | '/admin/users'
     | '/dashboard/employer'
     | '/dashboard/ngo'
     | '/dashboard/provider'
+    | '/formations/$id'
     | '/profile/provider'
+    | '/dashboard/employer/applications'
+    | '/dashboard/employer/company'
+    | '/dashboard/employer/invoices'
+    | '/dashboard/employer/jobs'
+    | '/dashboard/employer/settings'
+    | '/dashboard/employer/stats'
+    | '/dashboard/ngo/analytics'
+    | '/dashboard/ngo/beneficiaries'
+    | '/dashboard/ngo/cohorts'
+    | '/dashboard/ngo/map'
+    | '/dashboard/ngo/reports'
+    | '/dashboard/ngo/settings'
+    | '/dashboard/provider/formations'
+    | '/dashboard/provider/missions'
+    | '/dashboard/provider/planning'
+    | '/dashboard/provider/portfolio'
+    | '/dashboard/provider/reviews'
+    | '/dashboard/provider/wallet'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   CguRoute: typeof CguRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  FormationsRoute: typeof FormationsRouteWithChildren
   HelpRoute: typeof HelpRoute
   LoginRoute: typeof LoginRoute
   MessagesRoute: typeof MessagesRoute
+  PaymentsRoute: typeof PaymentsRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
   SignupRoute: typeof SignupRoute
   VerifyOtpRoute: typeof VerifyOtpRoute
-  DashboardEmployerRoute: typeof DashboardEmployerRoute
-  DashboardNgoRoute: typeof DashboardNgoRoute
-  DashboardProviderRoute: typeof DashboardProviderRoute
+  DashboardEmployerRoute: typeof DashboardEmployerRouteWithChildren
+  DashboardNgoRoute: typeof DashboardNgoRouteWithChildren
+  DashboardProviderRoute: typeof DashboardProviderRouteWithChildren
   ProfileProviderRoute: typeof ProfileProviderRoute
 }
 
@@ -288,6 +601,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payments': {
+      id: '/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof PaymentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/messages': {
       id: '/messages'
       path: '/messages'
@@ -307,6 +627,13 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/formations': {
+      id: '/formations'
+      path: '/formations'
+      fullPath: '/formations'
+      preLoaderRoute: typeof FormationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -337,6 +664,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CguRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -350,6 +684,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/profile/provider'
       preLoaderRoute: typeof ProfileProviderRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/formations/$id': {
+      id: '/formations/$id'
+      path: '/$id'
+      fullPath: '/formations/$id'
+      preLoaderRoute: typeof FormationsIdRouteImport
+      parentRoute: typeof FormationsRoute
     }
     '/dashboard/provider': {
       id: '/dashboard/provider'
@@ -372,38 +713,268 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardEmployerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/jobs': {
+      id: '/admin/jobs'
+      path: '/jobs'
+      fullPath: '/admin/jobs'
+      preLoaderRoute: typeof AdminJobsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/categories': {
+      id: '/admin/categories'
+      path: '/categories'
+      fullPath: '/admin/categories'
+      preLoaderRoute: typeof AdminCategoriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/dashboard/provider/wallet': {
+      id: '/dashboard/provider/wallet'
+      path: '/wallet'
+      fullPath: '/dashboard/provider/wallet'
+      preLoaderRoute: typeof DashboardProviderWalletRouteImport
+      parentRoute: typeof DashboardProviderRoute
+    }
+    '/dashboard/provider/reviews': {
+      id: '/dashboard/provider/reviews'
+      path: '/reviews'
+      fullPath: '/dashboard/provider/reviews'
+      preLoaderRoute: typeof DashboardProviderReviewsRouteImport
+      parentRoute: typeof DashboardProviderRoute
+    }
+    '/dashboard/provider/portfolio': {
+      id: '/dashboard/provider/portfolio'
+      path: '/portfolio'
+      fullPath: '/dashboard/provider/portfolio'
+      preLoaderRoute: typeof DashboardProviderPortfolioRouteImport
+      parentRoute: typeof DashboardProviderRoute
+    }
+    '/dashboard/provider/planning': {
+      id: '/dashboard/provider/planning'
+      path: '/planning'
+      fullPath: '/dashboard/provider/planning'
+      preLoaderRoute: typeof DashboardProviderPlanningRouteImport
+      parentRoute: typeof DashboardProviderRoute
+    }
+    '/dashboard/provider/missions': {
+      id: '/dashboard/provider/missions'
+      path: '/missions'
+      fullPath: '/dashboard/provider/missions'
+      preLoaderRoute: typeof DashboardProviderMissionsRouteImport
+      parentRoute: typeof DashboardProviderRoute
+    }
+    '/dashboard/provider/formations': {
+      id: '/dashboard/provider/formations'
+      path: '/formations'
+      fullPath: '/dashboard/provider/formations'
+      preLoaderRoute: typeof DashboardProviderFormationsRouteImport
+      parentRoute: typeof DashboardProviderRoute
+    }
+    '/dashboard/ngo/settings': {
+      id: '/dashboard/ngo/settings'
+      path: '/settings'
+      fullPath: '/dashboard/ngo/settings'
+      preLoaderRoute: typeof DashboardNgoSettingsRouteImport
+      parentRoute: typeof DashboardNgoRoute
+    }
+    '/dashboard/ngo/reports': {
+      id: '/dashboard/ngo/reports'
+      path: '/reports'
+      fullPath: '/dashboard/ngo/reports'
+      preLoaderRoute: typeof DashboardNgoReportsRouteImport
+      parentRoute: typeof DashboardNgoRoute
+    }
+    '/dashboard/ngo/map': {
+      id: '/dashboard/ngo/map'
+      path: '/map'
+      fullPath: '/dashboard/ngo/map'
+      preLoaderRoute: typeof DashboardNgoMapRouteImport
+      parentRoute: typeof DashboardNgoRoute
+    }
+    '/dashboard/ngo/cohorts': {
+      id: '/dashboard/ngo/cohorts'
+      path: '/cohorts'
+      fullPath: '/dashboard/ngo/cohorts'
+      preLoaderRoute: typeof DashboardNgoCohortsRouteImport
+      parentRoute: typeof DashboardNgoRoute
+    }
+    '/dashboard/ngo/beneficiaries': {
+      id: '/dashboard/ngo/beneficiaries'
+      path: '/beneficiaries'
+      fullPath: '/dashboard/ngo/beneficiaries'
+      preLoaderRoute: typeof DashboardNgoBeneficiariesRouteImport
+      parentRoute: typeof DashboardNgoRoute
+    }
+    '/dashboard/ngo/analytics': {
+      id: '/dashboard/ngo/analytics'
+      path: '/analytics'
+      fullPath: '/dashboard/ngo/analytics'
+      preLoaderRoute: typeof DashboardNgoAnalyticsRouteImport
+      parentRoute: typeof DashboardNgoRoute
+    }
+    '/dashboard/employer/stats': {
+      id: '/dashboard/employer/stats'
+      path: '/stats'
+      fullPath: '/dashboard/employer/stats'
+      preLoaderRoute: typeof DashboardEmployerStatsRouteImport
+      parentRoute: typeof DashboardEmployerRoute
+    }
+    '/dashboard/employer/settings': {
+      id: '/dashboard/employer/settings'
+      path: '/settings'
+      fullPath: '/dashboard/employer/settings'
+      preLoaderRoute: typeof DashboardEmployerSettingsRouteImport
+      parentRoute: typeof DashboardEmployerRoute
+    }
+    '/dashboard/employer/jobs': {
+      id: '/dashboard/employer/jobs'
+      path: '/jobs'
+      fullPath: '/dashboard/employer/jobs'
+      preLoaderRoute: typeof DashboardEmployerJobsRouteImport
+      parentRoute: typeof DashboardEmployerRoute
+    }
+    '/dashboard/employer/invoices': {
+      id: '/dashboard/employer/invoices'
+      path: '/invoices'
+      fullPath: '/dashboard/employer/invoices'
+      preLoaderRoute: typeof DashboardEmployerInvoicesRouteImport
+      parentRoute: typeof DashboardEmployerRoute
+    }
+    '/dashboard/employer/company': {
+      id: '/dashboard/employer/company'
+      path: '/company'
+      fullPath: '/dashboard/employer/company'
+      preLoaderRoute: typeof DashboardEmployerCompanyRouteImport
+      parentRoute: typeof DashboardEmployerRoute
+    }
+    '/dashboard/employer/applications': {
+      id: '/dashboard/employer/applications'
+      path: '/applications'
+      fullPath: '/dashboard/employer/applications'
+      preLoaderRoute: typeof DashboardEmployerApplicationsRouteImport
+      parentRoute: typeof DashboardEmployerRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminCategoriesRoute: typeof AdminCategoriesRoute
+  AdminJobsRoute: typeof AdminJobsRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminCategoriesRoute: AdminCategoriesRoute,
+  AdminJobsRoute: AdminJobsRoute,
+  AdminUsersRoute: AdminUsersRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface FormationsRouteChildren {
+  FormationsIdRoute: typeof FormationsIdRoute
+}
+
+const FormationsRouteChildren: FormationsRouteChildren = {
+  FormationsIdRoute: FormationsIdRoute,
+}
+
+const FormationsRouteWithChildren = FormationsRoute._addFileChildren(
+  FormationsRouteChildren,
+)
+
+interface DashboardEmployerRouteChildren {
+  DashboardEmployerApplicationsRoute: typeof DashboardEmployerApplicationsRoute
+  DashboardEmployerCompanyRoute: typeof DashboardEmployerCompanyRoute
+  DashboardEmployerInvoicesRoute: typeof DashboardEmployerInvoicesRoute
+  DashboardEmployerJobsRoute: typeof DashboardEmployerJobsRoute
+  DashboardEmployerSettingsRoute: typeof DashboardEmployerSettingsRoute
+  DashboardEmployerStatsRoute: typeof DashboardEmployerStatsRoute
+}
+
+const DashboardEmployerRouteChildren: DashboardEmployerRouteChildren = {
+  DashboardEmployerApplicationsRoute: DashboardEmployerApplicationsRoute,
+  DashboardEmployerCompanyRoute: DashboardEmployerCompanyRoute,
+  DashboardEmployerInvoicesRoute: DashboardEmployerInvoicesRoute,
+  DashboardEmployerJobsRoute: DashboardEmployerJobsRoute,
+  DashboardEmployerSettingsRoute: DashboardEmployerSettingsRoute,
+  DashboardEmployerStatsRoute: DashboardEmployerStatsRoute,
+}
+
+const DashboardEmployerRouteWithChildren =
+  DashboardEmployerRoute._addFileChildren(DashboardEmployerRouteChildren)
+
+interface DashboardNgoRouteChildren {
+  DashboardNgoAnalyticsRoute: typeof DashboardNgoAnalyticsRoute
+  DashboardNgoBeneficiariesRoute: typeof DashboardNgoBeneficiariesRoute
+  DashboardNgoCohortsRoute: typeof DashboardNgoCohortsRoute
+  DashboardNgoMapRoute: typeof DashboardNgoMapRoute
+  DashboardNgoReportsRoute: typeof DashboardNgoReportsRoute
+  DashboardNgoSettingsRoute: typeof DashboardNgoSettingsRoute
+}
+
+const DashboardNgoRouteChildren: DashboardNgoRouteChildren = {
+  DashboardNgoAnalyticsRoute: DashboardNgoAnalyticsRoute,
+  DashboardNgoBeneficiariesRoute: DashboardNgoBeneficiariesRoute,
+  DashboardNgoCohortsRoute: DashboardNgoCohortsRoute,
+  DashboardNgoMapRoute: DashboardNgoMapRoute,
+  DashboardNgoReportsRoute: DashboardNgoReportsRoute,
+  DashboardNgoSettingsRoute: DashboardNgoSettingsRoute,
+}
+
+const DashboardNgoRouteWithChildren = DashboardNgoRoute._addFileChildren(
+  DashboardNgoRouteChildren,
+)
+
+interface DashboardProviderRouteChildren {
+  DashboardProviderFormationsRoute: typeof DashboardProviderFormationsRoute
+  DashboardProviderMissionsRoute: typeof DashboardProviderMissionsRoute
+  DashboardProviderPlanningRoute: typeof DashboardProviderPlanningRoute
+  DashboardProviderPortfolioRoute: typeof DashboardProviderPortfolioRoute
+  DashboardProviderReviewsRoute: typeof DashboardProviderReviewsRoute
+  DashboardProviderWalletRoute: typeof DashboardProviderWalletRoute
+}
+
+const DashboardProviderRouteChildren: DashboardProviderRouteChildren = {
+  DashboardProviderFormationsRoute: DashboardProviderFormationsRoute,
+  DashboardProviderMissionsRoute: DashboardProviderMissionsRoute,
+  DashboardProviderPlanningRoute: DashboardProviderPlanningRoute,
+  DashboardProviderPortfolioRoute: DashboardProviderPortfolioRoute,
+  DashboardProviderReviewsRoute: DashboardProviderReviewsRoute,
+  DashboardProviderWalletRoute: DashboardProviderWalletRoute,
+}
+
+const DashboardProviderRouteWithChildren =
+  DashboardProviderRoute._addFileChildren(DashboardProviderRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   CguRoute: CguRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  FormationsRoute: FormationsRouteWithChildren,
   HelpRoute: HelpRoute,
   LoginRoute: LoginRoute,
   MessagesRoute: MessagesRoute,
+  PaymentsRoute: PaymentsRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   SignupRoute: SignupRoute,
   VerifyOtpRoute: VerifyOtpRoute,
-  DashboardEmployerRoute: DashboardEmployerRoute,
-  DashboardNgoRoute: DashboardNgoRoute,
-  DashboardProviderRoute: DashboardProviderRoute,
+  DashboardEmployerRoute: DashboardEmployerRouteWithChildren,
+  DashboardNgoRoute: DashboardNgoRouteWithChildren,
+  DashboardProviderRoute: DashboardProviderRouteWithChildren,
   ProfileProviderRoute: ProfileProviderRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

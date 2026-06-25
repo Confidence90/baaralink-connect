@@ -7,10 +7,10 @@ import { authStore, useAuth } from "@/lib/auth";
 import type { UserRole } from "@/lib/api";
 
 const megaItems = [
-  { icon: Briefcase, title: "Trouver un emploi", desc: "Offres CDI, CDD, missions, freelance", to: "/search" },
-  { icon: Users, title: "Trouver un prestataire", desc: "Artisans, freelances, services à domicile", to: "/search" },
-  { icon: GraduationCap, title: "Formations certifiantes", desc: "Boostez vos compétences", to: "/search" },
-  { icon: Building2, title: "Pour entreprises & ONG", desc: "Recrutement, cohortes, impact", to: "/dashboard/employer" },
+  { icon: Briefcase,     title: "Trouver un emploi",        desc: "Offres CDI, CDD, missions, freelance",       to: "/search" },
+  { icon: Users,         title: "Trouver un prestataire",   desc: "Artisans, freelances, services à domicile",  to: "/search" },
+  { icon: GraduationCap, title: "Formations certifiantes",  desc: "Boostez vos compétences",                    to: "/formations" },
+  { icon: Building2,     title: "Pour entreprises & ONG",   desc: "Recrutement, cohortes, impact",              to: "/dashboard/employer" },
 ];
 
 const dashboardByRole: Record<UserRole, string> = {
