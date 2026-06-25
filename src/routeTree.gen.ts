@@ -28,6 +28,8 @@ import { Route as DashboardProviderRouteImport } from './routes/dashboard.provid
 import { Route as DashboardNgoRouteImport } from './routes/dashboard.ngo'
 import { Route as DashboardEmployerRouteImport } from './routes/dashboard.employer'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
+import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as DashboardProviderWalletRouteImport } from './routes/dashboard.provider.wallet'
 import { Route as DashboardProviderReviewsRouteImport } from './routes/dashboard.provider.reviews'
 import { Route as DashboardProviderPortfolioRouteImport } from './routes/dashboard.provider.portfolio'
@@ -140,6 +142,16 @@ const DashboardEmployerRoute = DashboardEmployerRouteImport.update({
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminJobsRoute = AdminJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
   getParentRoute: () => AdminRoute,
 } as any)
 const DashboardProviderWalletRoute = DashboardProviderWalletRouteImport.update({
@@ -258,6 +270,8 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
+  '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/jobs': typeof AdminJobsRoute
   '/admin/users': typeof AdminUsersRoute
   '/dashboard/employer': typeof DashboardEmployerRouteWithChildren
   '/dashboard/ngo': typeof DashboardNgoRouteWithChildren
@@ -297,6 +311,8 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
+  '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/jobs': typeof AdminJobsRoute
   '/admin/users': typeof AdminUsersRoute
   '/dashboard/employer': typeof DashboardEmployerRouteWithChildren
   '/dashboard/ngo': typeof DashboardNgoRouteWithChildren
@@ -337,6 +353,8 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
+  '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/jobs': typeof AdminJobsRoute
   '/admin/users': typeof AdminUsersRoute
   '/dashboard/employer': typeof DashboardEmployerRouteWithChildren
   '/dashboard/ngo': typeof DashboardNgoRouteWithChildren
@@ -378,6 +396,8 @@ export interface FileRouteTypes {
     | '/search'
     | '/signup'
     | '/verify-otp'
+    | '/admin/categories'
+    | '/admin/jobs'
     | '/admin/users'
     | '/dashboard/employer'
     | '/dashboard/ngo'
@@ -417,6 +437,8 @@ export interface FileRouteTypes {
     | '/search'
     | '/signup'
     | '/verify-otp'
+    | '/admin/categories'
+    | '/admin/jobs'
     | '/admin/users'
     | '/dashboard/employer'
     | '/dashboard/ngo'
@@ -456,6 +478,8 @@ export interface FileRouteTypes {
     | '/search'
     | '/signup'
     | '/verify-otp'
+    | '/admin/categories'
+    | '/admin/jobs'
     | '/admin/users'
     | '/dashboard/employer'
     | '/dashboard/ngo'
@@ -637,6 +661,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/jobs': {
+      id: '/admin/jobs'
+      path: '/jobs'
+      fullPath: '/admin/jobs'
+      preLoaderRoute: typeof AdminJobsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/categories': {
+      id: '/admin/categories'
+      path: '/categories'
+      fullPath: '/admin/categories'
+      preLoaderRoute: typeof AdminCategoriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/dashboard/provider/wallet': {
       id: '/dashboard/provider/wallet'
       path: '/wallet'
@@ -767,10 +805,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminCategoriesRoute: typeof AdminCategoriesRoute
+  AdminJobsRoute: typeof AdminJobsRoute
   AdminUsersRoute: typeof AdminUsersRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminCategoriesRoute: AdminCategoriesRoute,
+  AdminJobsRoute: AdminJobsRoute,
   AdminUsersRoute: AdminUsersRoute,
 }
 
@@ -863,13 +905,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
