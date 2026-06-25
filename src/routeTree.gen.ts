@@ -32,7 +32,16 @@ import { Route as DashboardProviderPortfolioRouteImport } from './routes/dashboa
 import { Route as DashboardProviderPlanningRouteImport } from './routes/dashboard.provider.planning'
 import { Route as DashboardProviderMissionsRouteImport } from './routes/dashboard.provider.missions'
 import { Route as DashboardProviderFormationsRouteImport } from './routes/dashboard.provider.formations'
+import { Route as DashboardNgoSettingsRouteImport } from './routes/dashboard.ngo.settings'
+import { Route as DashboardNgoReportsRouteImport } from './routes/dashboard.ngo.reports'
+import { Route as DashboardNgoMapRouteImport } from './routes/dashboard.ngo.map'
+import { Route as DashboardNgoCohortsRouteImport } from './routes/dashboard.ngo.cohorts'
+import { Route as DashboardNgoBeneficiariesRouteImport } from './routes/dashboard.ngo.beneficiaries'
+import { Route as DashboardNgoAnalyticsRouteImport } from './routes/dashboard.ngo.analytics'
+import { Route as DashboardEmployerStatsRouteImport } from './routes/dashboard.employer.stats'
+import { Route as DashboardEmployerSettingsRouteImport } from './routes/dashboard.employer.settings'
 import { Route as DashboardEmployerJobsRouteImport } from './routes/dashboard.employer.jobs'
+import { Route as DashboardEmployerInvoicesRouteImport } from './routes/dashboard.employer.invoices'
 import { Route as DashboardEmployerCompanyRouteImport } from './routes/dashboard.employer.company'
 import { Route as DashboardEmployerApplicationsRouteImport } from './routes/dashboard.employer.applications'
 
@@ -156,11 +165,59 @@ const DashboardProviderFormationsRoute =
     path: '/formations',
     getParentRoute: () => DashboardProviderRoute,
   } as any)
+const DashboardNgoSettingsRoute = DashboardNgoSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DashboardNgoRoute,
+} as any)
+const DashboardNgoReportsRoute = DashboardNgoReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => DashboardNgoRoute,
+} as any)
+const DashboardNgoMapRoute = DashboardNgoMapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => DashboardNgoRoute,
+} as any)
+const DashboardNgoCohortsRoute = DashboardNgoCohortsRouteImport.update({
+  id: '/cohorts',
+  path: '/cohorts',
+  getParentRoute: () => DashboardNgoRoute,
+} as any)
+const DashboardNgoBeneficiariesRoute =
+  DashboardNgoBeneficiariesRouteImport.update({
+    id: '/beneficiaries',
+    path: '/beneficiaries',
+    getParentRoute: () => DashboardNgoRoute,
+  } as any)
+const DashboardNgoAnalyticsRoute = DashboardNgoAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => DashboardNgoRoute,
+} as any)
+const DashboardEmployerStatsRoute = DashboardEmployerStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => DashboardEmployerRoute,
+} as any)
+const DashboardEmployerSettingsRoute =
+  DashboardEmployerSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => DashboardEmployerRoute,
+  } as any)
 const DashboardEmployerJobsRoute = DashboardEmployerJobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
   getParentRoute: () => DashboardEmployerRoute,
 } as any)
+const DashboardEmployerInvoicesRoute =
+  DashboardEmployerInvoicesRouteImport.update({
+    id: '/invoices',
+    path: '/invoices',
+    getParentRoute: () => DashboardEmployerRoute,
+  } as any)
 const DashboardEmployerCompanyRoute =
   DashboardEmployerCompanyRouteImport.update({
     id: '/company',
@@ -189,12 +246,21 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/dashboard/employer': typeof DashboardEmployerRouteWithChildren
-  '/dashboard/ngo': typeof DashboardNgoRoute
+  '/dashboard/ngo': typeof DashboardNgoRouteWithChildren
   '/dashboard/provider': typeof DashboardProviderRouteWithChildren
   '/profile/provider': typeof ProfileProviderRoute
   '/dashboard/employer/applications': typeof DashboardEmployerApplicationsRoute
   '/dashboard/employer/company': typeof DashboardEmployerCompanyRoute
+  '/dashboard/employer/invoices': typeof DashboardEmployerInvoicesRoute
   '/dashboard/employer/jobs': typeof DashboardEmployerJobsRoute
+  '/dashboard/employer/settings': typeof DashboardEmployerSettingsRoute
+  '/dashboard/employer/stats': typeof DashboardEmployerStatsRoute
+  '/dashboard/ngo/analytics': typeof DashboardNgoAnalyticsRoute
+  '/dashboard/ngo/beneficiaries': typeof DashboardNgoBeneficiariesRoute
+  '/dashboard/ngo/cohorts': typeof DashboardNgoCohortsRoute
+  '/dashboard/ngo/map': typeof DashboardNgoMapRoute
+  '/dashboard/ngo/reports': typeof DashboardNgoReportsRoute
+  '/dashboard/ngo/settings': typeof DashboardNgoSettingsRoute
   '/dashboard/provider/formations': typeof DashboardProviderFormationsRoute
   '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
   '/dashboard/provider/planning': typeof DashboardProviderPlanningRoute
@@ -217,12 +283,21 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/dashboard/employer': typeof DashboardEmployerRouteWithChildren
-  '/dashboard/ngo': typeof DashboardNgoRoute
+  '/dashboard/ngo': typeof DashboardNgoRouteWithChildren
   '/dashboard/provider': typeof DashboardProviderRouteWithChildren
   '/profile/provider': typeof ProfileProviderRoute
   '/dashboard/employer/applications': typeof DashboardEmployerApplicationsRoute
   '/dashboard/employer/company': typeof DashboardEmployerCompanyRoute
+  '/dashboard/employer/invoices': typeof DashboardEmployerInvoicesRoute
   '/dashboard/employer/jobs': typeof DashboardEmployerJobsRoute
+  '/dashboard/employer/settings': typeof DashboardEmployerSettingsRoute
+  '/dashboard/employer/stats': typeof DashboardEmployerStatsRoute
+  '/dashboard/ngo/analytics': typeof DashboardNgoAnalyticsRoute
+  '/dashboard/ngo/beneficiaries': typeof DashboardNgoBeneficiariesRoute
+  '/dashboard/ngo/cohorts': typeof DashboardNgoCohortsRoute
+  '/dashboard/ngo/map': typeof DashboardNgoMapRoute
+  '/dashboard/ngo/reports': typeof DashboardNgoReportsRoute
+  '/dashboard/ngo/settings': typeof DashboardNgoSettingsRoute
   '/dashboard/provider/formations': typeof DashboardProviderFormationsRoute
   '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
   '/dashboard/provider/planning': typeof DashboardProviderPlanningRoute
@@ -246,12 +321,21 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/dashboard/employer': typeof DashboardEmployerRouteWithChildren
-  '/dashboard/ngo': typeof DashboardNgoRoute
+  '/dashboard/ngo': typeof DashboardNgoRouteWithChildren
   '/dashboard/provider': typeof DashboardProviderRouteWithChildren
   '/profile/provider': typeof ProfileProviderRoute
   '/dashboard/employer/applications': typeof DashboardEmployerApplicationsRoute
   '/dashboard/employer/company': typeof DashboardEmployerCompanyRoute
+  '/dashboard/employer/invoices': typeof DashboardEmployerInvoicesRoute
   '/dashboard/employer/jobs': typeof DashboardEmployerJobsRoute
+  '/dashboard/employer/settings': typeof DashboardEmployerSettingsRoute
+  '/dashboard/employer/stats': typeof DashboardEmployerStatsRoute
+  '/dashboard/ngo/analytics': typeof DashboardNgoAnalyticsRoute
+  '/dashboard/ngo/beneficiaries': typeof DashboardNgoBeneficiariesRoute
+  '/dashboard/ngo/cohorts': typeof DashboardNgoCohortsRoute
+  '/dashboard/ngo/map': typeof DashboardNgoMapRoute
+  '/dashboard/ngo/reports': typeof DashboardNgoReportsRoute
+  '/dashboard/ngo/settings': typeof DashboardNgoSettingsRoute
   '/dashboard/provider/formations': typeof DashboardProviderFormationsRoute
   '/dashboard/provider/missions': typeof DashboardProviderMissionsRoute
   '/dashboard/provider/planning': typeof DashboardProviderPlanningRoute
@@ -281,7 +365,16 @@ export interface FileRouteTypes {
     | '/profile/provider'
     | '/dashboard/employer/applications'
     | '/dashboard/employer/company'
+    | '/dashboard/employer/invoices'
     | '/dashboard/employer/jobs'
+    | '/dashboard/employer/settings'
+    | '/dashboard/employer/stats'
+    | '/dashboard/ngo/analytics'
+    | '/dashboard/ngo/beneficiaries'
+    | '/dashboard/ngo/cohorts'
+    | '/dashboard/ngo/map'
+    | '/dashboard/ngo/reports'
+    | '/dashboard/ngo/settings'
     | '/dashboard/provider/formations'
     | '/dashboard/provider/missions'
     | '/dashboard/provider/planning'
@@ -309,7 +402,16 @@ export interface FileRouteTypes {
     | '/profile/provider'
     | '/dashboard/employer/applications'
     | '/dashboard/employer/company'
+    | '/dashboard/employer/invoices'
     | '/dashboard/employer/jobs'
+    | '/dashboard/employer/settings'
+    | '/dashboard/employer/stats'
+    | '/dashboard/ngo/analytics'
+    | '/dashboard/ngo/beneficiaries'
+    | '/dashboard/ngo/cohorts'
+    | '/dashboard/ngo/map'
+    | '/dashboard/ngo/reports'
+    | '/dashboard/ngo/settings'
     | '/dashboard/provider/formations'
     | '/dashboard/provider/missions'
     | '/dashboard/provider/planning'
@@ -337,7 +439,16 @@ export interface FileRouteTypes {
     | '/profile/provider'
     | '/dashboard/employer/applications'
     | '/dashboard/employer/company'
+    | '/dashboard/employer/invoices'
     | '/dashboard/employer/jobs'
+    | '/dashboard/employer/settings'
+    | '/dashboard/employer/stats'
+    | '/dashboard/ngo/analytics'
+    | '/dashboard/ngo/beneficiaries'
+    | '/dashboard/ngo/cohorts'
+    | '/dashboard/ngo/map'
+    | '/dashboard/ngo/reports'
+    | '/dashboard/ngo/settings'
     | '/dashboard/provider/formations'
     | '/dashboard/provider/missions'
     | '/dashboard/provider/planning'
@@ -361,7 +472,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   VerifyOtpRoute: typeof VerifyOtpRoute
   DashboardEmployerRoute: typeof DashboardEmployerRouteWithChildren
-  DashboardNgoRoute: typeof DashboardNgoRoute
+  DashboardNgoRoute: typeof DashboardNgoRouteWithChildren
   DashboardProviderRoute: typeof DashboardProviderRouteWithChildren
   ProfileProviderRoute: typeof ProfileProviderRoute
 }
@@ -529,11 +640,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardProviderFormationsRouteImport
       parentRoute: typeof DashboardProviderRoute
     }
+    '/dashboard/ngo/settings': {
+      id: '/dashboard/ngo/settings'
+      path: '/settings'
+      fullPath: '/dashboard/ngo/settings'
+      preLoaderRoute: typeof DashboardNgoSettingsRouteImport
+      parentRoute: typeof DashboardNgoRoute
+    }
+    '/dashboard/ngo/reports': {
+      id: '/dashboard/ngo/reports'
+      path: '/reports'
+      fullPath: '/dashboard/ngo/reports'
+      preLoaderRoute: typeof DashboardNgoReportsRouteImport
+      parentRoute: typeof DashboardNgoRoute
+    }
+    '/dashboard/ngo/map': {
+      id: '/dashboard/ngo/map'
+      path: '/map'
+      fullPath: '/dashboard/ngo/map'
+      preLoaderRoute: typeof DashboardNgoMapRouteImport
+      parentRoute: typeof DashboardNgoRoute
+    }
+    '/dashboard/ngo/cohorts': {
+      id: '/dashboard/ngo/cohorts'
+      path: '/cohorts'
+      fullPath: '/dashboard/ngo/cohorts'
+      preLoaderRoute: typeof DashboardNgoCohortsRouteImport
+      parentRoute: typeof DashboardNgoRoute
+    }
+    '/dashboard/ngo/beneficiaries': {
+      id: '/dashboard/ngo/beneficiaries'
+      path: '/beneficiaries'
+      fullPath: '/dashboard/ngo/beneficiaries'
+      preLoaderRoute: typeof DashboardNgoBeneficiariesRouteImport
+      parentRoute: typeof DashboardNgoRoute
+    }
+    '/dashboard/ngo/analytics': {
+      id: '/dashboard/ngo/analytics'
+      path: '/analytics'
+      fullPath: '/dashboard/ngo/analytics'
+      preLoaderRoute: typeof DashboardNgoAnalyticsRouteImport
+      parentRoute: typeof DashboardNgoRoute
+    }
+    '/dashboard/employer/stats': {
+      id: '/dashboard/employer/stats'
+      path: '/stats'
+      fullPath: '/dashboard/employer/stats'
+      preLoaderRoute: typeof DashboardEmployerStatsRouteImport
+      parentRoute: typeof DashboardEmployerRoute
+    }
+    '/dashboard/employer/settings': {
+      id: '/dashboard/employer/settings'
+      path: '/settings'
+      fullPath: '/dashboard/employer/settings'
+      preLoaderRoute: typeof DashboardEmployerSettingsRouteImport
+      parentRoute: typeof DashboardEmployerRoute
+    }
     '/dashboard/employer/jobs': {
       id: '/dashboard/employer/jobs'
       path: '/jobs'
       fullPath: '/dashboard/employer/jobs'
       preLoaderRoute: typeof DashboardEmployerJobsRouteImport
+      parentRoute: typeof DashboardEmployerRoute
+    }
+    '/dashboard/employer/invoices': {
+      id: '/dashboard/employer/invoices'
+      path: '/invoices'
+      fullPath: '/dashboard/employer/invoices'
+      preLoaderRoute: typeof DashboardEmployerInvoicesRouteImport
       parentRoute: typeof DashboardEmployerRoute
     }
     '/dashboard/employer/company': {
@@ -556,17 +730,45 @@ declare module '@tanstack/react-router' {
 interface DashboardEmployerRouteChildren {
   DashboardEmployerApplicationsRoute: typeof DashboardEmployerApplicationsRoute
   DashboardEmployerCompanyRoute: typeof DashboardEmployerCompanyRoute
+  DashboardEmployerInvoicesRoute: typeof DashboardEmployerInvoicesRoute
   DashboardEmployerJobsRoute: typeof DashboardEmployerJobsRoute
+  DashboardEmployerSettingsRoute: typeof DashboardEmployerSettingsRoute
+  DashboardEmployerStatsRoute: typeof DashboardEmployerStatsRoute
 }
 
 const DashboardEmployerRouteChildren: DashboardEmployerRouteChildren = {
   DashboardEmployerApplicationsRoute: DashboardEmployerApplicationsRoute,
   DashboardEmployerCompanyRoute: DashboardEmployerCompanyRoute,
+  DashboardEmployerInvoicesRoute: DashboardEmployerInvoicesRoute,
   DashboardEmployerJobsRoute: DashboardEmployerJobsRoute,
+  DashboardEmployerSettingsRoute: DashboardEmployerSettingsRoute,
+  DashboardEmployerStatsRoute: DashboardEmployerStatsRoute,
 }
 
 const DashboardEmployerRouteWithChildren =
   DashboardEmployerRoute._addFileChildren(DashboardEmployerRouteChildren)
+
+interface DashboardNgoRouteChildren {
+  DashboardNgoAnalyticsRoute: typeof DashboardNgoAnalyticsRoute
+  DashboardNgoBeneficiariesRoute: typeof DashboardNgoBeneficiariesRoute
+  DashboardNgoCohortsRoute: typeof DashboardNgoCohortsRoute
+  DashboardNgoMapRoute: typeof DashboardNgoMapRoute
+  DashboardNgoReportsRoute: typeof DashboardNgoReportsRoute
+  DashboardNgoSettingsRoute: typeof DashboardNgoSettingsRoute
+}
+
+const DashboardNgoRouteChildren: DashboardNgoRouteChildren = {
+  DashboardNgoAnalyticsRoute: DashboardNgoAnalyticsRoute,
+  DashboardNgoBeneficiariesRoute: DashboardNgoBeneficiariesRoute,
+  DashboardNgoCohortsRoute: DashboardNgoCohortsRoute,
+  DashboardNgoMapRoute: DashboardNgoMapRoute,
+  DashboardNgoReportsRoute: DashboardNgoReportsRoute,
+  DashboardNgoSettingsRoute: DashboardNgoSettingsRoute,
+}
+
+const DashboardNgoRouteWithChildren = DashboardNgoRoute._addFileChildren(
+  DashboardNgoRouteChildren,
+)
 
 interface DashboardProviderRouteChildren {
   DashboardProviderFormationsRoute: typeof DashboardProviderFormationsRoute
@@ -604,20 +806,10 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   VerifyOtpRoute: VerifyOtpRoute,
   DashboardEmployerRoute: DashboardEmployerRouteWithChildren,
-  DashboardNgoRoute: DashboardNgoRoute,
+  DashboardNgoRoute: DashboardNgoRouteWithChildren,
   DashboardProviderRoute: DashboardProviderRouteWithChildren,
   ProfileProviderRoute: ProfileProviderRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
