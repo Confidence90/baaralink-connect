@@ -9,9 +9,9 @@ export const Route = createFileRoute("/dashboard/provider/wallet")({
   component: () => (
     <DashboardShell role="provider" title="Wallet" subtitle="Vos revenus, retraits et historique Mobile Money.">
       <div className="grid sm:grid-cols-3 gap-4">
-        <KpiCard icon={Wallet}      label="Solde disponible" value="124 500 FCFA" trend="+12%" trendDirection="up" />
-        <KpiCard icon={TrendingUp}   label="Revenus du mois" value="380 000 FCFA" trend="+8%"  trendDirection="up" />
-        <KpiCard icon={ArrowDownToLine} label="Retraits"     value="2 ce mois"      trend="Wave / Orange Money" trendDirection="neutral" />
+        <KpiCard icon={Wallet}          label="Solde disponible" value="124 500 FCFA" delta={{ value: "+12%", positive: true }} />
+        <KpiCard icon={TrendingUp}      label="Revenus du mois"  value="380 000 FCFA" delta={{ value: "+8%",  positive: true }} />
+        <KpiCard icon={ArrowDownToLine} label="Retraits ce mois" value="2 retraits"   tint="success" />
       </div>
       <PlaceholderSection
         title="Historique des transactions"

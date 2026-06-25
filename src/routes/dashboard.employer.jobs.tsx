@@ -69,7 +69,7 @@ function EmployerJobs() {
           </ul>
         )}
       </div>
-      <JobCreateModal open={open} onOpenChange={setOpen} onCreated={refetch} />
+      <JobCreateModal open={open} onClose={() => setOpen(false)} onSuccess={refetch} />
     </DashboardShell>
   );
 }
