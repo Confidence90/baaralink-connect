@@ -428,28 +428,29 @@ const { data, loading, error, refetch } = useFetch(
 | Catégories | `GET /profiles/categories/` | ✅ Connecté |
 | Landing — offres récentes | `GET /jobs/?status=open` | ✅ Connecté |
 | Landing — prestataires vedette | `GET /profiles/?ordering=-avg_rating` | ✅ Connecté |
+| Accepter / refuser une candidature | `PATCH /jobs/{id}/applications/{appId}/accept\|reject/` | ✅ Connecté (`/dashboard/employer/applications`) |
+| Terminer / annuler une mission | `PATCH /jobs/{id}/complete/` · `/cancel/` | ✅ Connecté (côté employeur — action réservée au client par Django) |
+| Avis reçus | `GET /reviews/?reviewee=<user.id>` | ✅ Connecté (dashboard + `/dashboard/provider/reviews`) |
+| Wallet / transactions | `GET /payments/` | ✅ Connecté (solde estimé depuis l'historique) |
+| Portfolio | `POST /profiles/me/portfolio/` (multipart) | ✅ Connecté (`/dashboard/provider/portfolio`) |
+| Notifications in-app | `GET /notifications/` · `PATCH /{id}/read/` · `/read-all/` | ✅ Connecté (cloche du dashboard, polling 60 s) |
 
 ---
 
 ## Ce qui reste à connecter
 
-### Priorité haute
+### Côté backend (aucun endpoint pour l'instant)
 
-- **Accepter / Refuser une candidature** — `PATCH /jobs/{id}/applications/{appId}/accept|reject/` — UI dans le dashboard employeur
-- **Marquer une mission terminée** — `PATCH /jobs/{id}/complete/` — bouton dans le dashboard prestataire
-- **Messagerie** — `GET /api/v1/notifications/` — la page `/messages` est en UI statique
+- **Messagerie** — la page `/messages` reste une maquette : le backend n'a pas de modèle de conversation. Les notifications in-app sont, elles, branchées.
+- **Statistiques** — les graphiques du dashboard prestataire (revenus, répartition par catégorie) utilisent `src/lib/dashboard-data.ts`.
+- **Solde du wallet / retraits** — pas d'endpoint de solde ni de retrait ; le solde affiché est calculé depuis `GET /payments/`.
 
-### Priorité moyenne
+### Côté frontend
 
-- **Avis clients** — `GET/POST /api/v1/reviews/` — section "Avis récents" du dashboard prestataire utilise encore des données mock
-- **Portfolio prestataire** — `POST /profiles/me/portfolio/` — upload de photos de réalisations
-- **Statistiques wallet** — `GET /api/v1/payments/` — les transactions du wallet sont mockées
-
-### Priorité basse
-
+- **Laisser un avis** — `createReview()` est disponible dans `api.ts`, l'UI reste à faire (après `complete`).
 - **Carte géolocalisée** — intégration Mapbox avec `lat/lng` des profils
 - **Notifications push** — `POST /auth/fcm-token/` — déjà dans l'API, à brancher côté Firebase
-- **Upload avatar** — `PATCH /profiles/me/` avec `FormData` + `avatar` (fichier image)
+- **Upload avatar** — `PATCH /profiles/me/` avec `FormData` + `avatar` (le client HTTP gère désormais `FormData`)
 
 ---
 

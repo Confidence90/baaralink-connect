@@ -1,6 +1,7 @@
-import { Bell, Search, Plus } from "lucide-react";
+import { Search, Plus } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { DashboardSidebar } from "./DashboardSidebar";
+import { NotificationsBell } from "./NotificationsBell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -26,10 +27,7 @@ export function DashboardShell({ role, title, subtitle, cta, children }: Dashboa
               <Input placeholder="Rechercher missions, talents, projets…" className="pl-9 h-9" />
             </div>
             <div className="flex-1 md:hidden" />
-            <Button variant="ghost" size="icon" aria-label="Notifications" className="relative">
-              <Bell className="h-4 w-4" />
-              <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary animate-pulse-ring" />
-            </Button>
+            <NotificationsBell />
             <Button variant="ghost" size="sm" asChild><Link to="/messages">Messages</Link></Button>
             {cta && (
               cta.onClick ? (

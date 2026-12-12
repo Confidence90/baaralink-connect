@@ -14,9 +14,13 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { authStore } from "@/lib/auth";
 import { useFetch } from "@/lib/hooks";
-import { fetchAssignedJobs, fetchMyProfile, type JobListItem } from "@/lib/api";
-import { formatBudget, timeAgo } from "@/lib/format";
-import { revenueSeries, missionsByCategory, recentReviews, walletTx } from "@/lib/dashboard-data";
+import {
+  fetchAssignedJobs, fetchMyProfile, fetchReviews, fetchTransactions,
+  type JobListItem, type PaymentProvider, type Transaction,
+} from "@/lib/api";
+import { formatBudget, formatFCFA, timeAgo } from "@/lib/format";
+// Graphiques : pas encore d'endpoint de statistiques côté Django → données de démonstration.
+import { revenueSeries, missionsByCategory } from "@/lib/dashboard-data";
 
 export const Route = createFileRoute("/dashboard/provider")({
   head: () => ({ meta: [
@@ -52,6 +56,17 @@ function jobStatusLabel(status: JobListItem["status"]): string {
   return map[status] ?? status;
 }
 
+const PROVIDER_LABEL: Record<PaymentProvider, string> = {
+  orange_money: "Orange Money", wave: "Wave", moov_money: "Moov Money",
+  cash: "Espèces", internal: "BaaraLink",
+};
+
+/** Montant signé vu du prestataire : net reçu en tant que bénéficiaire, sinon sortie. */
+function signedAmount(t: Transaction, userId: string): number {
+  if (t.transaction_type === "withdrawal") return -t.gross_amount;
+  return t.payee === userId ? t.net_amount : -t.gross_amount;
+}
+
 function ProviderDashboard() {
   const user = authStore.getUser();
   const token = authStore.getAccessToken() ?? undefined;
@@ -67,6 +82,22 @@ function ProviderDashboard() {
     () => fetchMyProfile(token!),
     [token],
   );
+
+  // Avis reçus (reviewee = User.id) et transactions du wallet
+  const { data: reviewsData } = useFetch(
+    () => fetchReviews({ reviewee: user?.id, page_size: 3 }, token!),
+    [token, user?.id],
+  );
+  const { data: txData } = useFetch(() => fetchTransactions(token!, 1, 100), [token]);
+
+  const recentReviews = reviewsData?.results ?? [];
+  const txs           = txData?.results ?? [];
+  const balance       = txs
+    .filter((t) => t.status === "success")
+    .reduce((s, t) => s + signedAmount(t, user?.id ?? ""), 0);
+  const pendingIn     = txs
+    .filter((t) => t.status === "pending" && t.payee === user?.id)
+    .reduce((s, t) => s + t.net_amount, 0);
 
   const jobs        = jobsData?.results ?? [];
   const activeJobs  = jobs.filter((j) => j.status === "in_progress").length;
@@ -212,7 +243,7 @@ function ProviderDashboard() {
           </div>
         </div>
 
-        {/* Avis — mock en attendant l'API reviews */}
+        {/* Avis — GET /reviews/?reviewee=<user.id> */}
         <div className="rounded-xl border bg-card p-5 shadow-soft">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -220,26 +251,33 @@ function ProviderDashboard() {
               <p className="text-xs text-muted-foreground">{totalReviews} avis · {avgRating} ★</p>
             </div>
           </div>
+          {recentReviews.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-6 text-center">Pas encore d'avis.</p>
+          ) : (
           <ul className="space-y-4">
             {recentReviews.map((r) => (
               <li key={r.id} className="border-b last:border-0 pb-4 last:pb-0">
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-sm font-semibold">{r.author}</p>
-                  <span className="text-xs text-muted-foreground">{r.date}</span>
+                  <p className="text-sm font-semibold">{r.reviewer_name || "Client"}</p>
+                  <span className="text-xs text-muted-foreground">{timeAgo(r.created_at)}</span>
                 </div>
                 <div className="flex gap-0.5 mb-1">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star key={i} className={`h-3 w-3 ${i < r.rating ? "fill-warning text-warning" : "text-muted-foreground/30"}`} />
                   ))}
                 </div>
-                <p className="text-xs text-muted-foreground">{r.text}</p>
+                <p className="text-xs text-muted-foreground">{r.comment}</p>
               </li>
             ))}
           </ul>
+          )}
+          <Button variant="ghost" size="sm" className="mt-3 w-full" asChild>
+            <Link to="/dashboard/provider/reviews">Voir tous les avis</Link>
+          </Button>
         </div>
       </div>
 
-      {/* Wallet + Planning (mock — en attente API paiements) */}
+      {/* Wallet (GET /payments/) + Planning */}
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border bg-card p-5 shadow-soft">
           <div className="flex items-center justify-between mb-4">
@@ -247,29 +285,39 @@ function ProviderDashboard() {
               <h3 className="font-semibold">Wallet BaaraLink</h3>
               <p className="text-xs text-muted-foreground">Orange Money · Wave</p>
             </div>
-            <Button variant="brand" size="sm">Retirer</Button>
+            <Button variant="brand" size="sm" asChild>
+              <Link to="/dashboard/provider/wallet">Détails</Link>
+            </Button>
           </div>
           <div className="rounded-lg gradient-primary p-5 text-primary-foreground mb-4 shadow-elevated">
             <p className="text-xs opacity-90">Solde disponible</p>
-            <p className="text-3xl font-bold mt-1">1 362 500 FCFA</p>
-            <p className="text-xs opacity-90 mt-2">En attente : 240 000 FCFA</p>
+            <p className="text-3xl font-bold mt-1">{txData ? formatFCFA(balance) : "—"}</p>
+            <p className="text-xs opacity-90 mt-2">En attente : {formatFCFA(pendingIn)}</p>
           </div>
+          {txs.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-4 text-center">Aucune transaction pour l'instant.</p>
+          ) : (
           <ul className="space-y-2">
-            {walletTx.map((t) => (
+            {txs.slice(0, 5).map((t) => {
+              const amount = signedAmount(t, user?.id ?? "");
+              const incoming = amount >= 0;
+              return (
               <li key={t.id} className="flex items-center gap-3 py-1.5">
-                <div className={`flex h-8 w-8 items-center justify-center rounded-full ${t.type === "in" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
-                  {t.type === "in" ? <ArrowDownLeft className="h-4 w-4" /> : <Out className="h-4 w-4" />}
+                <div className={`flex h-8 w-8 items-center justify-center rounded-full ${incoming ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
+                  {incoming ? <ArrowDownLeft className="h-4 w-4" /> : <Out className="h-4 w-4" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{t.label}</p>
-                  <p className="text-xs text-muted-foreground">{t.method} · {t.date}</p>
+                  <p className="text-sm font-medium truncate">{t.description || "Transaction"}</p>
+                  <p className="text-xs text-muted-foreground">{PROVIDER_LABEL[t.provider] ?? t.provider} · {timeAgo(t.created_at)}</p>
                 </div>
-                <span className={`text-sm font-semibold ${t.type === "in" ? "text-success" : "text-destructive"}`}>
-                  {t.type === "in" ? "+" : ""}{t.amount.toLocaleString("fr-FR")}
+                <span className={`text-sm font-semibold tabular-nums ${incoming ? "text-success" : "text-destructive"}`}>
+                  {incoming ? "+" : "−"}{Math.abs(amount).toLocaleString("fr-FR")}
                 </span>
               </li>
-            ))}
+              );
+            })}
           </ul>
+          )}
         </div>
 
         <div className="rounded-xl border bg-card p-5 shadow-soft">

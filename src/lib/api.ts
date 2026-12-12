@@ -94,12 +94,14 @@ async function _rawFetch(
   body: unknown,
   token: string | undefined,
 ): Promise<Response> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  // Pour un FormData, le navigateur pose lui-même le Content-Type multipart + boundary.
+  const headers: Record<string, string> = isForm ? {} : { "Content-Type": "application/json" };
   if (token) headers["Authorization"] = `Bearer ${token}`;
   return fetch(`${BASE_URL}${path}`, {
     method,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
   });
 }
 
@@ -276,8 +278,8 @@ export interface Application {
 export interface JobDetail extends Omit<JobListItem, "applications_count"> {
   description: string;
   address: string;
-  latitude: number | null;
-  longitude: number | null;
+  latitude: number | string | null;
+  longitude: number | string | null;
   budget_max: number | null;
   agreed_price: number | null;
   client: string;
@@ -326,7 +328,8 @@ export interface ProfileListItem {
   city: string;
   district: string;
   categories: string[];
-  avg_rating: number;
+  /** DecimalField Django → sérialisé en chaîne ("4.50"). Utiliser Number(). */
+  avg_rating: number | string;
   total_reviews: number;
   completed_missions: number;
   hourly_rate: number | null;
@@ -337,19 +340,6 @@ export interface ProfileListItem {
   badge: string;
   completion_score: number;
   distance_km: number | null;
-}
-export interface ProfileDetail extends ProfileListItem {
-  bio: string;
-  latitude: number | null;
-  longitude: number | null;
-  experience_level: ExperienceLevel;
-  is_certified: boolean;
-  certification_date: string | null;
-  total_missions: number;
-  response_rate: number;
-  skills: { id: string; name: string; slug: string }[];
-  portfolio: { id: string; image: string; title: string; description: string; created_at: string }[];
-  updated_at: string;
 }
 // ─── Jobs API ─────────────────────────────────────────────────────────────────
 
@@ -455,8 +445,6 @@ export async function cancelJob(
 
 // ─── Profiles API ─────────────────────────────────────────────────────────────
 
-// ─── Profiles API ─────────────────────────────────────────────────────────────
-
 const PROFILES = "/api/v1/profiles";
 
 export interface ProfileFilters {
@@ -479,10 +467,16 @@ export interface ProfileFilters {
   page_size?: number;
 }
 
-export interface ProfileDetail extends ProfileListItem {
+/**
+ * Détail d'un profil (GET /profiles/{id}/ et /profiles/me/).
+ * Attention : contrairement à la liste, `categories` contient des objets
+ * complets, et `user_phone` / `distance_km` ne sont pas renvoyés.
+ */
+export interface ProfileDetail extends Omit<ProfileListItem, "categories" | "user_phone" | "distance_km"> {
+  categories: Category[];
   bio: string;
-  latitude: number | null;
-  longitude: number | null;
+  latitude: number | string | null;
+  longitude: number | string | null;
   experience_level: ExperienceLevel;
   certification_date: string | null;
   total_missions: number;
@@ -536,4 +530,145 @@ export async function updateMyProfile(
 
 export async function fetchCategories(): Promise<Category[]> {
   return request("GET", `${PROFILES}/categories/`);
+}
+
+export interface PortfolioItem {
+  id: string;
+  image: string;
+  title: string;
+  description: string;
+  created_at: string;
+}
+
+/** POST /profiles/me/portfolio/ — multipart (image obligatoire). */
+export async function addPortfolioItem(
+  data: { image: File; title?: string; description?: string },
+  token: string,
+): Promise<PortfolioItem> {
+  const form = new FormData();
+  form.append("image", data.image);
+  if (data.title) form.append("title", data.title);
+  if (data.description) form.append("description", data.description);
+  return request("POST", `${PROFILES}/me/portfolio/`, form, token);
+}
+
+// ─── Reviews API ──────────────────────────────────────────────────────────────
+
+const REVIEWS = "/api/v1/reviews";
+
+export interface Review {
+  id: string;
+  job: string;
+  reviewer: string;
+  reviewer_name: string;
+  reviewer_avatar: string | null;
+  /** id de l'utilisateur noté (User.id, pas Profile.id) */
+  reviewee: string;
+  rating: number;
+  comment: string;
+  quality_rating: number | null;
+  punctuality_rating: number | null;
+  communication_rating: number | null;
+  response: string;
+  created_at: string;
+}
+
+/** GET /reviews/?reviewee=<user_id>&job=<job_id> (authentification requise). */
+export async function fetchReviews(
+  filters: { reviewee?: string; job?: string; page?: number; page_size?: number },
+  token: string,
+): Promise<PaginatedResponse<Review>> {
+  return request("GET", `${REVIEWS}/${buildQuery(filters)}`, undefined, token);
+}
+
+/** POST /reviews/ — uniquement sur une mission terminée, par le client ou le prestataire. */
+export async function createReview(
+  data: {
+    job: string;
+    reviewee: string;
+    rating: number;
+    comment?: string;
+    quality_rating?: number;
+    punctuality_rating?: number;
+    communication_rating?: number;
+  },
+  token: string,
+): Promise<Review> {
+  return request("POST", `${REVIEWS}/`, data, token);
+}
+
+// ─── Notifications API ────────────────────────────────────────────────────────
+
+const NOTIFICATIONS = "/api/v1/notifications";
+
+export type NotificationType =
+  | "new_application"
+  | "app_accepted"
+  | "app_rejected"
+  | "job_completed"
+  | "new_review"
+  | "payment_received"
+  | "new_message"
+  | "match_found"
+  | "system";
+
+export interface AppNotification {
+  id: string;
+  notif_type: NotificationType;
+  title: string;
+  body: string;
+  data: Record<string, string> | null;
+  is_read: boolean;
+  created_at: string;
+  read_at: string | null;
+}
+
+export async function fetchNotifications(
+  token: string,
+  page = 1,
+): Promise<PaginatedResponse<AppNotification>> {
+  return request("GET", `${NOTIFICATIONS}/${buildQuery({ page })}`, undefined, token);
+}
+
+export async function markNotificationRead(id: string, token: string): Promise<{ message: string }> {
+  return request("PATCH", `${NOTIFICATIONS}/${id}/read/`, {}, token);
+}
+
+export async function markAllNotificationsRead(token: string): Promise<{ message: string }> {
+  return request("PATCH", `${NOTIFICATIONS}/read-all/`, {}, token);
+}
+
+// ─── Payments API ─────────────────────────────────────────────────────────────
+
+const PAYMENTS = "/api/v1/payments";
+
+export type PaymentProvider = "orange_money" | "wave" | "moov_money" | "cash" | "internal";
+export type TransactionStatus = "pending" | "success" | "failed" | "cancelled" | "refunded";
+export type TransactionType = "payment" | "commission" | "pack" | "training" | "refund" | "withdrawal";
+
+export interface Transaction {
+  id: string;
+  job: string | null;
+  payer: string;
+  payee: string | null;
+  transaction_type: TransactionType;
+  provider: PaymentProvider;
+  status: TransactionStatus;
+  gross_amount: number;
+  commission_amount: number;
+  net_amount: number;
+  provider_reference: string;
+  payer_phone: string;
+  description: string;
+  created_at: string;
+  completed_at: string | null;
+}
+
+/** GET /payments/ — transactions où l'utilisateur est payeur OU bénéficiaire. */
+export async function fetchTransactions(
+  token: string,
+  page = 1,
+  page_size = 20,
+): Promise<PaginatedResponse<Transaction>> {
+  return request("GET", `${PAYMENTS}/${buildQuery({ page, page_size })}`, undefined, token);
 }
