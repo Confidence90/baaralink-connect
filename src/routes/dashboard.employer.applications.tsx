@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { JobApplicationsPanel } from "@/components/jobs/JobApplicationsPanel";
+import { ReviewModal } from "@/components/jobs/ReviewModal";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { authStore } from "@/lib/auth";
@@ -30,6 +31,7 @@ function Applications() {
   const { data, loading, error, refetch } = useFetch(() => fetchMyJobs(token), [token]);
   const jobs = (data?.results ?? []).filter(isRelevant);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [reviewJobId, setReviewJobId] = useState<string | null>(null);
 
   return (
     <DashboardShell role="employer" title="Candidatures" subtitle="Examinez, acceptez ou refusez les postulants à vos offres.">
@@ -74,7 +76,7 @@ function Applications() {
                   </button>
                   {expanded && (
                     <div className="px-4 lg:px-5 pb-5">
-                      <JobApplicationsPanel jobId={j.id} onChanged={refetch} />
+                      <JobApplicationsPanel jobId={j.id} onChanged={refetch} onCompleted={setReviewJobId} />
                     </div>
                   )}
                 </li>
@@ -83,6 +85,7 @@ function Applications() {
           </ul>
         )}
       </div>
+      <ReviewModal jobId={reviewJobId} open={reviewJobId !== null} onClose={() => setReviewJobId(null)} />
     </DashboardShell>
   );
 }

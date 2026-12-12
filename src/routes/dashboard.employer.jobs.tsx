@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Loader2, Plus, MapPin } from "lucide-react";
+import { Loader2, Plus, MapPin, Star } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { useFetch } from "@/lib/hooks";
 import { fetchMyJobs, type JobListItem } from "@/lib/api";
 import { formatBudget, jobTypeLabel, timeAgo } from "@/lib/format";
 import { JobCreateModal } from "@/components/jobs/JobCreateModal";
+import { ReviewModal } from "@/components/jobs/ReviewModal";
 
 export const Route = createFileRoute("/dashboard/employer/jobs")({
   head: () => ({ meta: [{ title: "Mes offres — BaaraLink" }] }),
@@ -26,6 +27,7 @@ function statusLabel(s: JobListItem["status"]): string {
 function EmployerJobs() {
   const token = authStore.getAccessToken() ?? "";
   const [open, setOpen] = useState(false);
+  const [reviewJobId, setReviewJobId] = useState<string | null>(null);
   const { data, loading, refetch } = useFetch(() => fetchMyJobs(token), [token]);
   const jobs = data?.results ?? [];
 
@@ -61,15 +63,22 @@ function EmployerJobs() {
                   </p>
                 </div>
                 <p className="text-sm font-semibold tabular-nums">{formatBudget(j.budget_min, j.budget_max)}</p>
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/dashboard/employer/applications">Voir candidatures</Link>
-                </Button>
+                {j.status === "completed" ? (
+                  <Button variant="outline" size="sm" onClick={() => setReviewJobId(j.id)}>
+                    <Star className="h-4 w-4" /> Laisser un avis
+                  </Button>
+                ) : (
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to="/dashboard/employer/applications">Voir candidatures</Link>
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
         )}
       </div>
       <JobCreateModal open={open} onClose={() => setOpen(false)} onSuccess={refetch} />
+      <ReviewModal jobId={reviewJobId} open={reviewJobId !== null} onClose={() => setReviewJobId(null)} />
     </DashboardShell>
   );
 }

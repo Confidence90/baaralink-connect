@@ -32,9 +32,11 @@ interface Props {
   jobId: string;
   /** Appelé après toute action qui modifie l'offre (pour rafraîchir la liste parente). */
   onChanged?: () => void;
+  /** Appelé quand la mission vient d'être marquée terminée (pour proposer de laisser un avis). */
+  onCompleted?: (jobId: string) => void;
 }
 
-export function JobApplicationsPanel({ jobId, onChanged }: Props) {
+export function JobApplicationsPanel({ jobId, onChanged, onCompleted }: Props) {
   const token = authStore.getAccessToken() ?? "";
   const { data: job, loading, error, refetch } = useFetch(() => fetchJob(jobId, token), [jobId, token]);
 
@@ -49,6 +51,7 @@ export function JobApplicationsPanel({ jobId, onChanged }: Props) {
       await fn();
       refetch();
       onChanged?.();
+      if (key === "complete") onCompleted?.(jobId);
     } catch (err) {
       setActionError(err instanceof ApiError ? err.detail : "Action impossible. Réessayez.");
     } finally {
@@ -83,7 +86,7 @@ export function JobApplicationsPanel({ jobId, onChanged }: Props) {
             <Button
               size="sm" variant="brand" disabled={busy !== null}
               onClick={() => run("complete", () => completeJob(job.id, token),
-                "Confirmer que la mission est terminée ? Le prestataire sera invité à laisser un avis.")}
+                "Confirmer que la mission est terminée ? Vous pourrez ensuite noter le prestataire.")}
             >
               {busy === "complete" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
               Marquer terminée
