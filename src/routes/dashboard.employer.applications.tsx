@@ -1,31 +1,45 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { PlaceholderSection } from "@/components/dashboard/PlaceholderSection";
+import { JobApplicationsPanel } from "@/components/jobs/JobApplicationsPanel";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { authStore } from "@/lib/auth";
 import { useFetch } from "@/lib/hooks";
-import { fetchMyJobs } from "@/lib/api";
-import { Loader2, Users } from "lucide-react";
+import { fetchMyJobs, type JobListItem } from "@/lib/api";
+import { ChevronDown, Loader2, Users } from "lucide-react";
 import { timeAgo } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/dashboard/employer/applications")({
   head: () => ({ meta: [{ title: "Candidatures — BaaraLink" }] }),
   component: Applications,
 });
 
+/**
+ * Offres à afficher : celles qui ont des candidatures en attente
+ * (applications_count ne compte que les "pending") et les missions en cours,
+ * qu'il faut pouvoir marquer terminées.
+ */
+function isRelevant(j: JobListItem): boolean {
+  return (j.status === "open" && j.applications_count > 0) || j.status === "in_progress";
+}
+
 function Applications() {
   const token = authStore.getAccessToken() ?? "";
-  const { data, loading } = useFetch(() => fetchMyJobs(token), [token]);
-  const jobs = (data?.results ?? []).filter((j) => j.applications_count > 0);
+  const { data, loading, error, refetch } = useFetch(() => fetchMyJobs(token), [token]);
+  const jobs = (data?.results ?? []).filter(isRelevant);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   return (
-    <DashboardShell role="employer" title="Candidatures" subtitle="Postulants sur vos offres en cours.">
+    <DashboardShell role="employer" title="Candidatures" subtitle="Examinez, acceptez ou refusez les postulants à vos offres.">
       <div className="rounded-2xl border bg-card shadow-soft overflow-hidden">
-        {loading ? (
+        {loading && !data ? (
           <div className="flex items-center justify-center py-16 text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin mr-2" /> Chargement…
           </div>
+        ) : error ? (
+          <div className="p-6 text-sm text-destructive">{error}</div>
         ) : jobs.length === 0 ? (
           <div className="py-16 text-center">
             <Users className="h-10 w-10 mx-auto text-muted-foreground" />
@@ -37,23 +51,38 @@ function Applications() {
           </div>
         ) : (
           <ul className="divide-y">
-            {jobs.map((j) => (
-              <li key={j.id} className="p-4 lg:p-5 flex items-center gap-4">
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold truncate">{j.title}</p>
-                  <p className="text-xs text-muted-foreground">{j.city} · {timeAgo(j.created_at)}</p>
-                </div>
-                <StatusBadge status="pending">{j.applications_count} candidat·e·s</StatusBadge>
-                <Button variant="outline" size="sm">Examiner</Button>
-              </li>
-            ))}
+            {jobs.map((j) => {
+              const expanded = openId === j.id;
+              return (
+                <li key={j.id}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenId(expanded ? null : j.id)}
+                    aria-expanded={expanded}
+                    className="w-full p-4 lg:p-5 flex items-center gap-4 text-left hover:bg-muted/40 transition-colors"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold truncate">{j.title}</p>
+                      <p className="text-xs text-muted-foreground">{j.city} · {timeAgo(j.created_at)}</p>
+                    </div>
+                    {j.status === "in_progress" ? (
+                      <StatusBadge status="info">En cours</StatusBadge>
+                    ) : (
+                      <StatusBadge status="pending">{j.applications_count} en attente</StatusBadge>
+                    )}
+                    <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", expanded && "rotate-180")} />
+                  </button>
+                  {expanded && (
+                    <div className="px-4 lg:px-5 pb-5">
+                      <JobApplicationsPanel jobId={j.id} onChanged={refetch} />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
-      <PlaceholderSection
-        title="Accepter / Refuser depuis la liste"
-        description="L'endpoint PATCH /jobs/{id}/applications/{appId}/accept|reject/ sera relié à un panneau latéral détaillé."
-      />
     </DashboardShell>
   );
 }

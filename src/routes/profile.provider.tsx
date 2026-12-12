@@ -163,18 +163,20 @@ function ProviderProfilePage() {
     setAvailability((profile.availability as AvailabilityStatus) || "available");
   }, [profile]);
 
-  // Récupérer les catégories et skills sélectionnés depuis la liste complète
-  // Note: ProfileListItem retourne categories: string[] (noms), on doit réconcilier avec les IDs
-  const selectedCatNames = profile?.categories ?? [];
-  const preselectedCatIds = allCategories
-    .filter((c) => selectedCatNames.includes(c.name))
-    .map((c) => c.id);
+  // Pré-sélection : /profiles/me/ renvoie categories et skills sous forme
+  // d'objets complets ({ id, name, ... }), pas de simples noms.
+  const preselectedCatIds = (profile?.categories ?? []).map((c) => c.id);
+  const preselectedSkillIds = (profile?.skills ?? []).map((s) => s.id);
 
   useEffect(() => {
     if (preselectedCatIds.length > 0 && selectedCatIds.length === 0) {
       setCatIds(preselectedCatIds);
     }
-  }, [preselectedCatIds.join(",")]);
+    if (preselectedSkillIds.length > 0 && selectedSkillIds.length === 0) {
+      setSkillIds(preselectedSkillIds);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preselectedCatIds.join(","), preselectedSkillIds.join(",")]);
 
   // Skills disponibles = union des skills des catégories sélectionnées
   const availableSkills = allCategories
