@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -6,7 +7,8 @@ import { authStore } from "@/lib/auth";
 import { useFetch } from "@/lib/hooks";
 import { fetchAssignedJobs, type JobListItem } from "@/lib/api";
 import { formatBudget, jobTypeLabel, timeAgo } from "@/lib/format";
-import { Loader2, MapPin, Briefcase } from "lucide-react";
+import { Loader2, MapPin, Briefcase, Star } from "lucide-react";
+import { ReviewModal } from "@/components/jobs/ReviewModal";
 
 export const Route = createFileRoute("/dashboard/provider/missions")({
   head: () => ({ meta: [{ title: "Mes missions — BaaraLink" }] }),
@@ -25,6 +27,7 @@ function ProviderMissions() {
   const token = authStore.getAccessToken() ?? "";
   const { data, loading, error } = useFetch(() => fetchAssignedJobs(token), [token]);
   const jobs = data?.results ?? [];
+  const [reviewJobId, setReviewJobId] = useState<string | null>(null);
 
   return (
     <DashboardShell role="provider" title="Mes missions" subtitle="Suivi des missions qui vous sont assignées." cta={{ label: "Trouver une mission", to: "/search" }}>
@@ -63,11 +66,17 @@ function ProviderMissions() {
                   </p>
                 </div>
                 <p className="text-sm font-semibold tabular-nums">{formatBudget(j.budget_min, j.budget_max)}</p>
+                {j.status === "completed" && (
+                  <Button variant="outline" size="sm" onClick={() => setReviewJobId(j.id)}>
+                    <Star className="h-4 w-4" /> Noter le client
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
         )}
       </div>
+      <ReviewModal jobId={reviewJobId} open={reviewJobId !== null} onClose={() => setReviewJobId(null)} />
     </DashboardShell>
   );
 }
